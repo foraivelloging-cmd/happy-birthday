@@ -1,0 +1,324 @@
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, Sparkles, Gift, Play, Share2, Music, Clock, Copy, Check, ArrowRight, User } from 'lucide-react';
+import { fallbackDatabase } from './lib/supabase';
+
+export default function Landing() {
+  const [nameInput, setNameInput] = useState('');
+  const [findSlugInput, setFindSlugInput] = useState('');
+  const [copied, setCopied] = useState(false);
+  const navigate = useNavigate();
+
+  // Load list of existing client cards from local database for fast switching/editing
+  const localCards = fallbackDatabase.getAll();
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nameInput.trim()) return;
+    
+    // Create prefill query param or redirect to create slug
+    const safeSlug = nameInput.toLowerCase().replace(/[^a-z0-9]/g, '-').substring(0, 15);
+    navigate(`/admin?name=${encodeURIComponent(nameInput)}&slug=${safeSlug}`);
+  };
+
+  const handleEditExisting = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!findSlugInput.trim()) return;
+    const clean = findSlugInput.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    navigate(`/admin/${clean}`);
+  };
+
+  const sampleCardLink = `${window.location.origin}/card/saqib`;
+
+  const copySampleLink = () => {
+    navigator.clipboard.writeText(sampleCardLink);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FFF0F5] font-sans relative overflow-x-hidden flex flex-col justify-between selection:bg-pink-200">
+      
+      {/* Decorative background animations */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {/* Soft clouds/blobs */}
+        <div className="absolute top-12 left-[-10%] w-[500px] h-[500px] rounded-full bg-pink-100/60 blur-[100px]" />
+        <div className="absolute bottom-24 right-[-10%] w-[600px] h-[600px] rounded-full bg-purple-100/60 blur-[100px]" />
+        
+        {/* Floaties */}
+        {[...Array(12)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute text-2xl opacity-30 select-none text-pink-400"
+            style={{
+              top: `${Math.random() * 90 + 5}%`,
+              left: `${Math.random() * 90 + 5}%`,
+            }}
+            animate={{
+              y: [0, -15, 0],
+              rotate: [0, 10, -10, 0],
+              scale: [1, 1.1, 1],
+            }}
+            transition={{
+              duration: Math.random() * 4 + 4,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: Math.random() * 2,
+            }}
+          >
+            {['🎈', '🌸', '✨', '💖', '🎂', '💌'][i % 6]}
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Header */}
+      <header className="relative z-10 max-w-7xl mx-auto w-full px-6 py-6 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <div className="p-2.5 bg-pink-500 rounded-2xl shadow-lg text-white">
+            <Heart size={22} className="fill-current animate-pulse" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-800 font-hand tracking-wide">Saqib's WishSpace ✨</h1>
+            <p className="text-[10px] text-pink-500 font-bold uppercase tracking-wider">Love Platform</p>
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <Link 
+            to="/card/saqib" 
+            className="text-xs md:text-sm font-bold text-pink-600 hover:text-pink-700 bg-white border border-pink-100 px-4 py-2 rounded-full shadow-sm hover:shadow transition-all"
+          >
+            See Live Demo 🎂
+          </Link>
+          <Link 
+            to="/admin" 
+            className="text-xs md:text-sm font-bold text-white bg-pink-500 hover:bg-pink-600 px-4 py-2 rounded-full shadow-md shadow-pink-100 hover:shadow-pink-200 transition-all"
+          >
+            SaaS Creator Control ⚙️
+          </Link>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <main className="relative z-10 max-w-7xl mx-auto w-full px-6 py-12 flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+        
+        {/* Left column info & form */}
+        <div className="flex-1 space-y-8 text-center lg:text-left">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="space-y-4"
+          >
+            <div className="inline-flex items-center gap-2 bg-pink-100 text-pink-600 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase border border-pink-200/50">
+              <Sparkles size={14} className="animate-spin" /> Custom Birthday Card Builder
+            </div>
+            
+            <h2 className="text-4xl md:text-6xl font-bold font-hand text-slate-800 leading-tight">
+              Design a Magic <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600 drop-shadow-sm">Birthday Wish</span> Online!
+            </h2>
+            
+            <p className="text-slate-600 text-base md:text-lg max-w-xl mx-auto lg:mx-0">
+              Create a breathtaking, customizable interactive multi-step birthday slideshow. Add custom dates, background music, romantic confessions, sweet cards, and instant photo upload.
+            </p>
+          </motion.div>
+
+          {/* Quick Create CTA form */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+            className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-xl shadow-pink-100/50 border border-white/50 max-w-xl mx-auto lg:mx-0"
+          >
+            <form onSubmit={handleCreate} className="space-y-4">
+              <h3 className="font-bold text-slate-700 text-left text-sm md:text-base flex items-center gap-2">
+                <Gift size={18} className="text-pink-500" /> Let's Start: Who is the Birthday Star?
+              </h3>
+              
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1 relative">
+                  <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    placeholder="Enter recipient's name (e.g., Cutie, Saqib)"
+                    className="w-full pl-11 pr-4 py-3.5 bg-slate-50/60 font-medium rounded-2xl border-2 border-slate-100 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-sm"
+                    required
+                  />
+                </div>
+                
+                <button
+                  type="submit"
+                  className="bg-pink-500 hover:bg-pink-600 text-white font-bold px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-pink-100 transition-all hover:scale-[1.02] active:scale-95 text-sm"
+                >
+                  Create Page <ArrowRight size={16} />
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 text-left">
+                No coding required! We create a gorgeous shareable link matching your custom input.
+              </p>
+            </form>
+          </motion.div>
+
+          {/* TikTok-style Showcase */}
+          <div className="space-y-4 max-w-xl mx-auto lg:mx-0 text-left">
+            <h4 className="font-bold text-slate-700 text-xs uppercase tracking-widest">⚡ TikTok-Style Instant Link sharing</h4>
+            
+            <div className="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between border border-slate-800 gap-4 shadow-lg shadow-slate-900/10">
+              <div className="overflow-hidden">
+                <p className="text-[10px] text-pink-400 font-bold uppercase tracking-wider">Recipient Link</p>
+                <p className="font-mono text-xs text-slate-300 truncate mt-0.5">{sampleCardLink}</p>
+              </div>
+              <button 
+                onClick={copySampleLink}
+                className="flex-shrink-0 p-2.5 bg-white/10 hover:bg-white/20 rounded-xl transition-colors active:scale-95"
+                title="Copy demo link"
+              >
+                {copied ? <Check size={16} className="text-green-400" /> : <Copy size={16} />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right column Interactive Preview Screen Mock */}
+        <div className="flex-1 w-full max-w-md relative">
+          
+          <motion.div
+            initial={{ opacity: 0, rotate: 2 }}
+            animate={{ opacity: 1, rotate: -2 }}
+            transition={{ type: "spring", stiffness: 50, delay: 0.3 }}
+            className="w-full bg-white rounded-[40px] shadow-2xl p-6 border-8 border-slate-800 relative z-20 aspect-[9/16] overflow-hidden flex flex-col justify-between"
+          >
+            {/* Mock Header */}
+            <div className="flex justify-between items-center pb-4 border-b border-pink-50 text-xs">
+              <div className="flex items-center gap-1.5 text-pink-600 font-bold">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" /> Live Preview
+              </div>
+              <span className="font-mono text-slate-400">00:00:00</span>
+            </div>
+
+            {/* Mock Middle Illustration */}
+            <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 px-2 py-4">
+              <div className="w-20 h-20 rounded-full bg-pink-100 flex items-center justify-center text-3xl animate-bounce shadow">
+                🎁
+              </div>
+              
+              <div className="space-y-2">
+                <p className="text-xs text-pink-500 font-bold uppercase tracking-widest">A Surprise Awasits</p>
+                <h3 className="text-2xl font-bold text-slate-800 font-hand">For {nameInput || "Your Special Person"}</h3>
+                <p className="text-xs text-slate-500 leading-relaxed px-4">
+                  "Every step of the way has interactive puzzles, sweet confession levels, memory galleries, background songs and gorgeous final balloons!"
+                </p>
+              </div>
+
+              {/* Countdown badge mockup */}
+              <div className="flex gap-2">
+                <span className="bg-pink-100 text-pink-600 text-[10px] font-bold px-2.5 py-1 rounded-full border border-pink-200">
+                  🎵 Background Music
+                </span>
+                <span className="bg-purple-100 text-purple-600 text-[10px] font-bold px-2.5 py-1 rounded-full border border-purple-200">
+                  ⌛ Countdown Timer
+                </span>
+              </div>
+            </div>
+
+            {/* Mock Launch Button */}
+            <div className="pt-4 border-t border-slate-50">
+              <button 
+                disabled 
+                className="w-full py-3 bg-gradient-to-r from-pink-500 to-rose-600 text-white rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-pink-100"
+              >
+                <Play size={12} className="fill-current" /> Play Birthday Story
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Underlay decoration */}
+          <div className="absolute top-8 right-[-16px] w-full h-[100%] rounded-[40px] bg-slate-100 hover:bg-pink-100 border-2 border-slate-200 z-10 transition-all pointer-events-none" />
+        </div>
+      </main>
+
+      {/* Feature List (SaaS details) */}
+      <section className="relative z-10 bg-white/70 backdrop-blur-md py-12 border-t border-pink-100/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <h3 className="text-center font-bold text-2xl text-slate-800 font-hand mb-10">How Multiple People Can Create Their Cards 💖</h3>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-pink-50 flex gap-4">
+              <div className="p-3 bg-pink-100 text-pink-500 h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0 font-bold font-hand text-xl">
+                1
+              </div>
+              <div className="space-y-1">
+                <h4 className="font-bold text-slate-800">Fill Simple Form</h4>
+                <p className="text-xs text-slate-500 leading-relaxed">Let us know the partner's name, target date and upload your cute image and favorite music track!</p>
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-pink-50 flex gap-4">
+              <div className="p-3 bg-purple-100 text-purple-500 h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0 font-bold font-hand text-xl">
+                2
+              </div>
+              <div className="space-y-1">
+                <h4 className="font-bold text-slate-800">Generate Unique Slug</h4>
+                <p className="text-xs text-slate-500 leading-relaxed">Choose a customized slug name (e.g. <code>maria-bday</code>). TikTok-style sharing link starts working instantly.</p>
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-pink-50 flex gap-4">
+              <div className="p-3 bg-indigo-100 text-indigo-500 h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0 font-bold font-hand text-xl">
+                3
+              </div>
+              <div className="space-y-1">
+                <h4 className="font-bold text-slate-800">Share Real-time Link</h4>
+                <p className="text-xs text-slate-500 leading-relaxed">Send the link to your favorite person. As they interact, the romantic letter, countdown and animations open elegantly.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* User's local cards registry */}
+          {localCards.length > 0 && (
+            <div className="mt-12 bg-pink-50/50 p-6 rounded-3xl border border-pink-100 max-w-4xl mx-auto">
+              <h4 className="font-bold text-slate-700 text-sm mb-4 flex items-center gap-2">
+                <Sparkles size={16} className="text-pink-500" /> Your Created Birthday Pages (Saved Locally)
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {localCards.map((card) => {
+                  const viewUrl = `/card/${card.id}`;
+                  const editUrl = `/admin/${card.id}`;
+                  return (
+                    <div key={card.id} className="bg-white p-4 rounded-xl shadow-sm border border-pink-100 flex items-center justify-between gap-3 font-sans">
+                      <div className="overflow-hidden">
+                        <p className="font-bold text-slate-800 text-xs truncate">For {card.receiverName}</p>
+                        <p className="text-[10px] text-slate-400 font-mono truncate">ID/Slug: {card.id}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Link to={viewUrl} className="px-3 py-1 bg-pink-100 hover:bg-pink-200 text-pink-600 rounded-lg text-[11px] font-bold transition-all">
+                          View
+                        </Link>
+                        <Link to={editUrl} className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-[11px] font-bold transition-all">
+                          Edit
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Footer Powered with Pride */}
+      <footer className="relative z-10 text-center py-8 font-hand text-slate-500 bg-white/40 border-t border-pink-100 flex flex-col items-center gap-2">
+        <p className="text-base">
+          Made with Love & Designed for Multiple Hearts.
+        </p>
+        <div className="text-xs tracking-widest text-[#D43F8D] font-bold uppercase">
+          Powered by <span className="underline font-bold text-pink-600 hover:text-pink-700 transition-all font-script text-lg">Saqib</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
