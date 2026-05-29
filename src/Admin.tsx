@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase, AppConfig, DEFAULT_CONFIG, fallbackDatabase } from './lib/supabase';
-import { Save, Loader2, ArrowLeft, Image, Music, Upload, Check, AlertCircle, Copy, Link as LinkIcon, Sparkles, Lock, Mail, Unlock } from 'lucide-react';
+import { Save, Loader2, ArrowLeft, Image, Music, Upload, Check, AlertCircle, Copy, Link as LinkIcon, Sparkles, Lock, Mail, Unlock, ExternalLink } from 'lucide-react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 
@@ -598,18 +598,45 @@ export default function Admin() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Custom Sub-Link Address</label>
-                <div className="flex rounded-xl border-2 border-slate-200 focus-within:border-pink-400 focus-within:ring-4 focus-within:ring-pink-100 overflow-hidden bg-white transition-all">
-                  <span className="bg-slate-100 text-slate-500 px-4 py-3 text-xs md:text-sm font-medium flex items-center select-none border-r border-slate-200">
-                    {window.location.origin}/card/
-                  </span>
-                  <input
-                    type="text"
-                    value={customSlug}
-                    onChange={(e) => setCustomSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '-'))}
-                    className="flex-1 px-4 py-3 outline-none text-xs md:text-sm font-semibold text-pink-600"
-                    placeholder="example-name"
-                    required
-                  />
+                <div className="flex flex-col md:flex-row gap-3">
+                  <div className="flex-1 flex rounded-xl border-2 border-slate-200 focus-within:border-pink-400 focus-within:ring-4 focus-within:ring-pink-100 overflow-hidden bg-white transition-all">
+                    <span className="bg-slate-100 text-slate-500 px-4 py-3 text-xs md:text-sm font-medium flex items-center select-none border-r border-slate-200 truncate">
+                      {window.location.origin}/card/
+                    </span>
+                    <input
+                      type="text"
+                      value={customSlug}
+                      onChange={(e) => setCustomSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '-'))}
+                      className="flex-1 px-4 py-3 outline-none text-xs md:text-sm font-semibold text-pink-600 min-w-[100px]"
+                      placeholder="example-name"
+                      required
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (customSlug) {
+                          navigator.clipboard.writeText(`${window.location.origin}/card/${customSlug}`);
+                          setCopiedLink(true);
+                          setTimeout(() => setCopiedLink(false), 2000);
+                        }
+                      }}
+                      className="whitespace-nowrap px-4 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                    >
+                      {copiedLink ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+                      {copiedLink ? 'Copied!' : 'Copy'}
+                    </button>
+                    <a
+                      href={`/card/${customSlug || 'preview'}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="whitespace-nowrap px-4 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                    >
+                      <ExternalLink size={14} />
+                      Open
+                    </a>
+                  </div>
                 </div>
                 <p className="text-[10px] text-slate-400 mt-2">
                   Just like TikTok, this creates a customizable URL for your recipient. Users will see the surprise at this address!
