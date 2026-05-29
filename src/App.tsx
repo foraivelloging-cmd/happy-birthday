@@ -165,6 +165,7 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [unwrappingGift, setUnwrappingGift] = useState<number | null>(null);
   const [selectedPenguin, setSelectedPenguin] = useState<number | null>(null);
+  const [openedPenguins, setOpenedPenguins] = useState<number[]>([]);
   const [wishText, setWishText] = useState("");
   const [wishSent, setWishSent] = useState(false);
   const [challengeUnlocked, setChallengeUnlocked] = useState(false);
@@ -603,6 +604,10 @@ export default function App() {
                       });
                       setTimeout(() => {
                         setSelectedPenguin(index);
+                        setOpenedPenguins((prev) => {
+                          if (prev.includes(index)) return prev;
+                          return [...prev, index];
+                        });
                         setUnwrappingGift(null);
                       }, 1200);
                     }}
@@ -626,6 +631,12 @@ export default function App() {
                         : "idle"
                     }
                   >
+                    {openedPenguins.includes(index) && (
+                      <div className="absolute -top-3 -right-3 bg-emerald-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold border-2 border-white shadow-md z-30 animate-bounce">
+                        ✓
+                      </div>
+                    )}
+
                     <div
                       className={`text-5xl sm:text-8xl md:text-9xl filter drop-shadow-xl z-10 relative transition-transform duration-500 ${isUnwrapping ? "scale-110 drop-shadow-2xl" : ""}`}
                     >
@@ -652,7 +663,7 @@ export default function App() {
                       transition={{ duration: 0.8 }}
                     >
                       <span className="inline-block group-hover:scale-110 transition-transform">
-                        🎁
+                        {openedPenguins.includes(index) ? "💝" : "🎁"}
                       </span>
                     </motion.div>
 
@@ -737,15 +748,32 @@ export default function App() {
                           : "It's time to celebrate YOU and everything amazing about you!"}
                     </p>
 
-                    <button
-                      onClick={() => {
-                        setSelectedPenguin(null);
-                        nextStep(4);
-                      }}
-                      className={`w-full py-3.5 rounded-xl font-bold transition-transform active:scale-95 shadow-xl flex items-center justify-center gap-2 ${theme.accentBtn}`}
-                    >
-                      Continue your surprise ✨ <ArrowRight size={18} />
-                    </button>
+                    {openedPenguins.length < 3 ? (
+                      <button
+                        onClick={() => setSelectedPenguin(null)}
+                        className={`w-full py-3.5 rounded-xl font-bold transition-transform active:scale-95 shadow-xl flex items-center justify-center gap-2 ${theme.accentBtn}`}
+                      >
+                        Go Back to Penguins 🐧
+                      </button>
+                    ) : (
+                      <div className="flex flex-col gap-2 w-full">
+                        <button
+                          onClick={() => {
+                            setSelectedPenguin(null);
+                            nextStep(4);
+                          }}
+                          className={`w-full py-3.5 rounded-xl font-bold transition-transform active:scale-95 shadow-xl flex items-center justify-center gap-2 ${theme.accentBtn}`}
+                        >
+                          Continue your surprise ✨ <ArrowRight size={18} />
+                        </button>
+                        <button
+                          onClick={() => setSelectedPenguin(null)}
+                          className="w-full py-2.5 rounded-xl font-bold transition-transform active:scale-95 border-2 border-slate-200 text-slate-600 bg-white hover:bg-slate-50 flex items-center justify-center gap-2 text-sm"
+                        >
+                          Go Back / Keep Exploring 🐧
+                        </button>
+                      </div>
+                    )}
                   </motion.div>
                 </motion.div>
               )}
