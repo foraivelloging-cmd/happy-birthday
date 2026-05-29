@@ -183,6 +183,7 @@ export default function Admin() {
         setConfig({
           id: String(foundData.id),
           receiverName: foundData.receiverName,
+          creatorName: foundData.creatorName || 'Saqib',
           targetDate: foundData.targetDate,
           customMessage: foundData.customMessage,
           photoUrl: foundData.photoUrl,
@@ -208,6 +209,7 @@ export default function Admin() {
     setConfig({
       id: initialSlugName,
       receiverName: namePrefill || 'Saqib',
+      creatorName: 'Saqib',
       targetDate: '2026-06-05T00:00:00Z',
       customMessage: `Happy Birthday ${namePrefill || 'Saqib'}! ❤️\n\nIt's your special day...\nand every reminder of you makes my heart smile.\n\nNo matter how many birthdays come and go,\nI'll always choose you, every single time. 🎂`,
       photoUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&h=300&q=80',
@@ -241,6 +243,7 @@ export default function Admin() {
     const payload: AppConfig = {
       id: safeSlugParam,
       receiverName: config.receiverName,
+      creatorName: config.creatorName || 'Saqib',
       targetDate: config.targetDate,
       customMessage: config.customMessage,
       photoUrl: config.photoUrl,
@@ -504,7 +507,7 @@ export default function Admin() {
         <div className="flex items-center gap-4 text-right text-xs">
           <div>
             <span className="text-slate-400 font-medium">Platform Creator: </span>
-            <span className="font-hand font-bold text-[#E21B70] uppercase tracking-wider text-[13px]">Saqib ✨</span>
+            <span className="font-hand font-bold text-[#E21B70] uppercase tracking-wider text-[13px]">{config.creatorName || 'Saqib'} ✨</span>
           </div>
           <button
             onClick={() => supabase.auth.signOut()}
@@ -535,7 +538,7 @@ export default function Admin() {
             
             <div className="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/20 text-center md:text-right flex flex-col justify-center">
               <span className="text-[9px] text-pink-200 uppercase font-black tracking-widest">Workspace Host</span>
-              <span className="font-hand font-bold text-lg text-white">Powered by Saqib 👑</span>
+              <span className="font-hand font-bold text-lg text-white">Powered by {config.creatorName || 'Saqib'} 👑</span>
             </div>
           </div>
         </div>
@@ -653,6 +656,19 @@ export default function Admin() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Creator's Name</label>
+                  <input
+                    type="text"
+                    name="creatorName"
+                    value={config.creatorName}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-sm font-medium"
+                    placeholder="Saqib"
+                    required
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">Shows up in the footer as "Powered by ..."</p>
+                </div>
+                <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Recipient's Name</label>
                   <input
                     type="text"
@@ -664,6 +680,9 @@ export default function Admin() {
                   />
                   <p className="text-[11px] text-slate-400 mt-1">This dynamically pre-fills all slideshows & messages!</p>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 <div>
                   <label className="block text-xs font-bold text-[#E21B70] uppercase tracking-wider mb-2 flex items-center gap-1.5 font-sans">
@@ -1111,6 +1130,46 @@ export default function Admin() {
                 {saving ? 'Saving Custom Template...' : 'Save & Generate Shareable Link ✨'}
               </button>
             </div>
+
+            {/* Guide Info panel */}
+            <div className="bg-gradient-to-br from-indigo-50 to-pink-50/50 text-slate-700 p-6 rounded-2xl text-xs space-y-2.5 border border-indigo-100/50 mt-6">
+              <strong className="text-sm font-hand text-indigo-900 block flex items-center gap-1.5 font-bold">
+                <AlertCircle size={16} /> Supabase SQL Configuration Instructions
+              </strong>
+              <p>
+                To sync cards continuously for all internet viewers, run the following SQL script inside the <b>SQL Editor</b> panel inside your Supabase client dashboard:
+              </p>
+              <pre className="bg-slate-900 text-pink-300 p-4 rounded-xl overflow-x-auto text-[11px] font-mono leading-relaxed select-all">
+{`CREATE TABLE IF NOT EXISTS app_config (
+  id TEXT PRIMARY KEY,
+  "receiverName" TEXT,
+  "creatorName" TEXT,
+  "targetDate" TEXT,
+  "customMessage" TEXT,
+  "photoUrl" TEXT,
+  "musicUrl" TEXT,
+  "galleryImages" JSONB,
+  "coupleImages" JSONB,
+  "galleryCaptions" JSONB,
+  "coupleCaptions" JSONB,
+  "themePreset" TEXT,
+  "fallingEffect" TEXT,
+  "challengeQuestion" TEXT,
+  "challengeAnswer" TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
+);
+
+-- Enable select and upsert for everyone for instant client access
+ALTER TABLE app_config ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Enable read for all" ON app_config;
+DROP POLICY IF EXISTS "Enable upsert for all" ON app_config;
+CREATE POLICY "Enable read for all" ON app_config FOR SELECT USING (true);
+CREATE POLICY "Enable upsert for all" ON app_config FOR ALL USING (true) WITH CHECK (true);
+
+-- Adding column for existing setups:
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "creatorName" TEXT;`}
+              </pre>
+            </div>
           </form>
         </div>
       </div>
@@ -1119,7 +1178,7 @@ export default function Admin() {
       <div className="max-w-4xl mx-auto text-center py-8 font-hand text-slate-400 flex flex-col items-center gap-1.5">
         <p className="text-sm">Made for lovely hearts everywhere.</p>
         <div className="text-xs font-bold uppercase tracking-widest text-slate-500">
-          Powered by <span className="font-bold underline text-pink-600">Saqib</span>
+          Powered by <span className="font-bold underline text-pink-600">{config.creatorName || 'Saqib'}</span>
         </div>
       </div>
     </div>

@@ -8,6 +8,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 export type AppConfig = {
   id?: string; // We'll use text-based IDs (slugs) to handle dynamic shareable pages perfectly
   receiverName: string;
+  creatorName?: string;
   targetDate: string;
   customMessage: string;
   photoUrl: string;
@@ -25,6 +26,7 @@ export type AppConfig = {
 export const DEFAULT_CONFIG: AppConfig = {
   id: "saqib",
   receiverName: "Saqib",
+  creatorName: "Saqib",
   targetDate: "2026-06-05T00:00:00Z",
   customMessage: "Happy Birthday Saqib, my love ❤️\n\nIt's your special day...\nand every reminder of you makes my heart smile.\nSomewhere in your laughter and happiness,\nmy whole world exists. ✨\n\nYou are the kind of person\nwho turns ordinary moments into beautiful memories.\n\nNo matter how many birthdays come and go,\nI'll always choose you, every single time.\n\nYou're my always and forever. 🌎\n\nMy safe place, my happiness, my favorite person.\nI hope this year brings you endless smiles, peace,\nand all the love your heart deserves.\n\nHappy birthday again, my Saqib. 🎂",
   photoUrl: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&h=400&q=80",

@@ -521,7 +521,7 @@ export default function App() {
                     initial="idle"
                     whileHover={unwrappingGift === null && selectedPenguin === null ? "hover" : "idle"}
                   >
-                    <div className={`text-6xl sm:text-8xl md:text-9xl filter drop-shadow-xl z-10 relative transition-transform duration-500 ${isUnwrapping ? 'scale-110 drop-shadow-2xl' : ''}`}>
+                    <div className={`text-5xl sm:text-8xl md:text-9xl filter drop-shadow-xl z-10 relative transition-transform duration-500 ${isUnwrapping ? 'scale-110 drop-shadow-2xl' : ''}`}>
                       <span className="select-none pointer-events-none">🐧</span>
                     </div>
                     
@@ -1173,42 +1173,42 @@ export default function App() {
               <Sparkles className="text-yellow-400" size={40} />
             </motion.h2>
 
-            <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 z-20 w-full max-w-4xl px-4">
+            <div className="flex flex-row items-center justify-center gap-4 sm:gap-8 md:gap-16 z-20 w-full max-w-4xl px-2">
               <motion.div
-                initial={{ opacity: 0, x: -100, rotate: -20 }}
+                initial={{ opacity: 0, x: -50, rotate: -20 }}
                 animate={{ opacity: 1, x: 0, rotate: 0 }}
                 transition={{ delay: 0.3, type: "spring", stiffness: 80, damping: 10 }}
                 whileHover={{ scale: 1.1, rotate: 5, y: -10 }}
-                className="flex flex-col items-center relative cursor-pointer group"
+                className="flex flex-col items-center relative cursor-pointer group flex-1 max-w-[160px] md:max-w-[250px]"
               >
-                <div className="bg-white/80 backdrop-blur-sm p-6 rounded-3xl shadow-xl transition-shadow duration-300 group-hover:shadow-2xl">
+                <div className="bg-white/80 backdrop-blur-sm p-3 sm:p-6 rounded-3xl shadow-xl transition-shadow duration-300 group-hover:shadow-2xl w-full">
                   <motion.img 
                     src={CONFIG.stickers.ghost_letter} 
                     alt="Ghost with letter" 
                     animate={{ y: [-5, 5, -5] }}
                     transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-                    className="w-48 md:w-64 drop-shadow-lg"
+                    className="w-full drop-shadow-lg"
                   />
-                  <p className="text-center font-bold text-pink-500 mt-4 text-xl">A letter for you!</p>
+                  <p className="text-center font-bold text-pink-500 mt-2 sm:mt-4 text-sm sm:text-xl leading-tight">A letter for you!</p>
                 </div>
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, x: 100, rotate: 20 }}
+                initial={{ opacity: 0, x: 50, rotate: 20 }}
                 animate={{ opacity: 1, x: 0, rotate: 0 }}
                 transition={{ delay: 0.6, type: "spring", stiffness: 80, damping: 10 }}
                 whileHover={{ scale: 1.1, rotate: -5, y: -10 }}
-                className="flex flex-col items-center relative cursor-pointer group"
+                className="flex flex-col items-center relative cursor-pointer group flex-1 max-w-[160px] md:max-w-[250px]"
               >
-                <div className="bg-white/80 backdrop-blur-sm p-6 rounded-3xl shadow-xl transition-shadow duration-300 group-hover:shadow-2xl">
+                <div className="bg-white/80 backdrop-blur-sm p-3 sm:p-6 rounded-3xl shadow-xl transition-shadow duration-300 group-hover:shadow-2xl w-full">
                   <motion.img 
                     src={CONFIG.stickers.panda_heart} 
                     alt="Panda with heart" 
                     animate={{ y: [5, -5, 5] }}
                     transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut" }}
-                    className="w-48 md:w-64 drop-shadow-lg"
+                    className="w-full drop-shadow-lg"
                   />
-                  <p className="text-center font-bold text-red-500 mt-4 text-xl">And all my heart!</p>
+                  <p className="text-center font-bold text-red-500 mt-2 sm:mt-4 text-sm sm:text-xl leading-tight">And all my heart!</p>
                 </div>
               </motion.div>
             </div>
@@ -1319,7 +1319,7 @@ export default function App() {
               </div>
 
               <div className="text-white/40 text-sm font-hand tracking-wider hover:text-white/60 transition-colors">
-                Powered by <span className="font-bold text-pink-300">Saqib</span>
+                Powered by <span className="font-bold text-pink-300">{CONFIG.creatorName || 'Saqib'}</span>
               </div>
             </motion.div>
           </motion.div>
