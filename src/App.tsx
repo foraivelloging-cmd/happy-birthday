@@ -119,6 +119,7 @@ export default function App() {
   const [step, setStep] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [unwrappingGift, setUnwrappingGift] = useState<number | null>(null);
+  const [selectedPenguin, setSelectedPenguin] = useState<number | null>(null);
   const [wishText, setWishText] = useState("");
   const [wishSent, setWishSent] = useState(false);
   const [challengeUnlocked, setChallengeUnlocked] = useState(false);
@@ -470,11 +471,26 @@ export default function App() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-8 items-center justify-center mt-8">
+            <div className="flex flex-row gap-4 sm:gap-8 items-center justify-center mt-8 w-full">
               {[
-                { text: "You are magical! ✨" }, 
-                { text: "A special surprise... 🎉" }, 
-                { text: "Lots of love! ❤️" }
+                { 
+                  text: "You are magical! ✨",
+                  title: "A magical bond ✨", 
+                  desc: "Just wanted to remind you how special you are to me!",
+                  img: CONFIG.stickers.together_penguins
+                }, 
+                { 
+                  text: "A special surprise... 🎉",
+                  title: "Sweet Cuddles ❤️",
+                  desc: "Virtual hugs and endless cuddles coming your way right now!",
+                  img: CONFIG.stickers.penguins_hug
+                }, 
+                { 
+                  text: "Lots of love! ❤️",
+                  title: "Party Time! 🎉",
+                  desc: "It's time to celebrate YOU and everything amazing about you!",
+                  img: CONFIG.stickers.doodle_cake
+                }
               ].map((item, index) => {
                 const isUnwrapping = unwrappingGift === index;
                 return (
@@ -485,9 +501,9 @@ export default function App() {
                       setUnwrappingGift(index);
                       confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
                       setTimeout(() => {
-                        nextStep(4);
-                        setTimeout(() => setUnwrappingGift(null), 500);
-                      }, 2500);
+                        setSelectedPenguin(index);
+                        setUnwrappingGift(null);
+                      }, 1200);
                     }}
                     className="relative cursor-pointer group focus:outline-none"
                     variants={{
@@ -503,14 +519,14 @@ export default function App() {
                       }
                     }}
                     initial="idle"
-                    whileHover={unwrappingGift === null ? "hover" : "idle"}
+                    whileHover={unwrappingGift === null && selectedPenguin === null ? "hover" : "idle"}
                   >
-                    <div className={`text-8xl md:text-9xl filter drop-shadow-xl z-10 relative transition-transform duration-500 ${isUnwrapping ? 'scale-110 drop-shadow-2xl' : ''}`}>
+                    <div className={`text-6xl sm:text-8xl md:text-9xl filter drop-shadow-xl z-10 relative transition-transform duration-500 ${isUnwrapping ? 'scale-110 drop-shadow-2xl' : ''}`}>
                       <span className="select-none pointer-events-none">🐧</span>
                     </div>
                     
                     <motion.div 
-                      className="absolute -bottom-4 right-0 text-5xl md:text-6xl z-20 origin-bottom"
+                      className="absolute -bottom-2 sm:-bottom-4 right-0 text-3xl sm:text-5xl md:text-6xl z-20 origin-bottom"
                       animate={isUnwrapping ? { 
                         scale: [1, 1.4, 0], 
                         opacity: [1, 1, 0],
@@ -529,12 +545,12 @@ export default function App() {
                       {isUnwrapping && (
                         <motion.div
                           initial={{ scale: 0, opacity: 0, y: 0 }}
-                          animate={{ scale: 1, opacity: 1, y: -60 }}
+                          animate={{ scale: 1, opacity: 1, y: -40 }}
                           exit={{ opacity: 0 }}
-                          className="absolute top-0 left-1/2 -translate-x-1/2 bg-white px-6 py-3 rounded-2xl shadow-2xl z-30 whitespace-nowrap text-pink-500 font-bold text-xl md:text-2xl pointer-events-none"
+                          className="absolute top-0 left-1/2 -translate-x-1/2 bg-white px-3 py-2 sm:px-6 sm:py-3 rounded-2xl shadow-2xl z-30 whitespace-nowrap text-pink-500 font-bold text-sm sm:text-xl md:text-2xl pointer-events-none"
                         >
                           {item.text}
-                          <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-6 h-6 bg-white rotate-45 rounded-sm"></div>
+                          <div className="absolute -bottom-2 sm:-bottom-3 left-1/2 -translate-x-1/2 w-4 h-4 sm:w-6 sm:h-6 bg-white rotate-45 rounded-sm"></div>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -542,6 +558,64 @@ export default function App() {
                 );
               })}
             </div>
+
+            {/* Modal for selected penguin revealing different message */}
+            <AnimatePresence>
+              {selectedPenguin !== null && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+                >
+                  <motion.div
+                    initial={{ scale: 0.5, y: 50 }}
+                    animate={{ scale: 1, y: 0 }}
+                    className={`bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full text-center space-y-6 shadow-2xl relative ${theme.cardBorder} border-4`}
+                  >
+                    <div className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer p-1" onClick={() => setSelectedPenguin(null)}>
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </div>
+                    
+                    <img 
+                      src={
+                        selectedPenguin === 0 ? CONFIG.stickers.together_penguins :
+                        selectedPenguin === 1 ? CONFIG.stickers.penguins_hug :
+                        CONFIG.stickers.doodle_cake
+                      } 
+                      className="w-40 sm:w-48 mx-auto -mt-10 drop-shadow-xl" 
+                      alt="content" 
+                    />
+                    
+                    <h3 className={`text-2xl font-bold ${theme.textTheme} ${theme.titleFont}`}>
+                      {
+                        selectedPenguin === 0 ? "A magical bond ✨" :
+                        selectedPenguin === 1 ? "Sweet Cuddles ❤️" :
+                        "Party Time! 🎉"
+                      }
+                    </h3>
+                    
+                    <p className="text-slate-600 font-medium leading-relaxed">
+                      {
+                        selectedPenguin === 0 ? "Just wanted to remind you how special you are to me!" :
+                        selectedPenguin === 1 ? "Virtual hugs and endless cuddles coming your way right now!" :
+                        "It's time to celebrate YOU and everything amazing about you!"
+                      }
+                    </p>
+                    
+                    <button
+                      onClick={() => {
+                        setSelectedPenguin(null);
+                        nextStep(4);
+                      }}
+                      className={`w-full py-3.5 rounded-xl font-bold transition-transform active:scale-95 shadow-xl flex items-center justify-center gap-2 ${theme.accentBtn}`}
+                    >
+                      Continue your surprise ✨ <ArrowRight size={18} />
+                    </button>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         )}
 
