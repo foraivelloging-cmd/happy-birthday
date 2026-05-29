@@ -64,3 +64,12 @@ body {
   /* We use CSS clip-path inset with rounded corners or custom Polygon for hearts for simplicity if SVGpath is tough to scale */
   clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
 }
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

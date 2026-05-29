@@ -1131,45 +1131,6 @@ export default function Admin() {
               </button>
             </div>
 
-            {/* Guide Info panel */}
-            <div className="bg-gradient-to-br from-indigo-50 to-pink-50/50 text-slate-700 p-6 rounded-2xl text-xs space-y-2.5 border border-indigo-100/50 mt-6">
-              <strong className="text-sm font-hand text-indigo-900 block flex items-center gap-1.5 font-bold">
-                <AlertCircle size={16} /> Supabase SQL Configuration Instructions
-              </strong>
-              <p>
-                To sync cards continuously for all internet viewers, run the following SQL script inside the <b>SQL Editor</b> panel inside your Supabase client dashboard:
-              </p>
-              <pre className="bg-slate-900 text-pink-300 p-4 rounded-xl overflow-x-auto text-[11px] font-mono leading-relaxed select-all">
-{`CREATE TABLE IF NOT EXISTS app_config (
-  id TEXT PRIMARY KEY,
-  "receiverName" TEXT,
-  "creatorName" TEXT,
-  "targetDate" TEXT,
-  "customMessage" TEXT,
-  "photoUrl" TEXT,
-  "musicUrl" TEXT,
-  "galleryImages" JSONB,
-  "coupleImages" JSONB,
-  "galleryCaptions" JSONB,
-  "coupleCaptions" JSONB,
-  "themePreset" TEXT,
-  "fallingEffect" TEXT,
-  "challengeQuestion" TEXT,
-  "challengeAnswer" TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
-);
-
--- Enable select and upsert for everyone for instant client access
-ALTER TABLE app_config ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Enable read for all" ON app_config;
-DROP POLICY IF EXISTS "Enable upsert for all" ON app_config;
-CREATE POLICY "Enable read for all" ON app_config FOR SELECT USING (true);
-CREATE POLICY "Enable upsert for all" ON app_config FOR ALL USING (true) WITH CHECK (true);
-
--- Adding column for existing setups:
-ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "creatorName" TEXT;`}
-              </pre>
-            </div>
           </form>
         </div>
       </div>
