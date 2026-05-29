@@ -53,7 +53,7 @@ const INITIAL_CONFIG = {
     cat_cake:
       "https://ik.imagekit.io/19imy4f1u/lite_1779851522892_GnP-2pnPG.png",
     doodle_cake:
-      "https://ik.imagekit.io/19imy4f1u/lite_1779851552589_v5lUbJ9qn.png",
+      "https://ik.imagekit.io/19imy4f1u/lite_1780036519803_zONi3wL4w.png",
     bears_hug:
       "https://ik.imagekit.io/19imy4f1u/lite_1779851602047_L-ZzUxiqA.png",
     bears_cake:
@@ -61,13 +61,13 @@ const INITIAL_CONFIG = {
     iloveyou:
       "https://ik.imagekit.io/19imy4f1u/lite_1779851774919_gKmvIxGMl.png",
     together_penguins:
-      "https://ik.imagekit.io/19imy4f1u/lite_1779852425657_yGH24YOf1.png",
+      "https://ik.imagekit.io/19imy4f1u/lite_1780036437281_TrT4bIbBw.png",
     happy_birthday:
       "https://ik.imagekit.io/19imy4f1u/lite_1779852469668_CbZct-Xyd.png",
     ice_bear_heart:
       "https://ik.imagekit.io/19imy4f1u/lite_1779852585182_piEsCrGcK.png",
     penguins_hug:
-      "https://ik.imagekit.io/19imy4f1u/lite_1779852621803_GTBqb5Z3x.png",
+      "https://ik.imagekit.io/19imy4f1u/lite_1780036669640_DMoXZvKaU.png",
     ghosts_kiss:
       "https://ik.imagekit.io/19imy4f1u/lite_1779852684197_utGs7PwI4.png",
     extra_doodle:
@@ -1591,13 +1591,6 @@ export default function App() {
                 >
                   Replay Journey 🔁
                 </button>
-
-                <Link
-                  to="/"
-                  className="button-pop flex items-center gap-2 px-8 py-4 bg-pink-500 hover:bg-pink-600 text-white rounded-full font-bold shadow-lg text-lg transition-all"
-                >
-                  Create Your Own 💝
-                </Link>
               </div>
 
               <div className="text-white/40 text-sm font-hand tracking-wider hover:text-white/60 transition-colors">

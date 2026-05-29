@@ -73,27 +73,27 @@ export default function Landing() {
       </div>
 
       {/* Header */}
-      <header className="relative z-10 max-w-7xl mx-auto w-full px-6 py-6 flex justify-between items-center">
+      <header className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex flex-col sm:flex-row gap-4 sm:gap-0 justify-between items-center text-center sm:text-left">
         <div className="flex items-center gap-2">
-          <div className="p-2.5 bg-pink-500 rounded-2xl shadow-lg text-white">
+          <div className="p-2.5 bg-pink-500 rounded-2xl shadow-lg text-white shrink-0">
             <Heart size={22} className="fill-current animate-pulse" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-800 font-hand tracking-wide">Saqib's WishSpace ✨</h1>
+            <h1 className="text-lg sm:text-xl font-bold text-slate-800 font-hand tracking-wide leading-tight">Saqib's WishSpace ✨</h1>
             <p className="text-[10px] text-pink-500 font-bold uppercase tracking-wider">Love Platform</p>
           </div>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3">
           <Link 
             to="/card/saqib" 
-            className="text-xs md:text-sm font-bold text-pink-600 hover:text-pink-700 bg-white border border-pink-100 px-4 py-2 rounded-full shadow-sm hover:shadow transition-all"
+            className="text-[11px] sm:text-xs md:text-sm font-bold text-pink-600 hover:text-pink-700 bg-white border border-pink-100 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-sm hover:shadow transition-all"
           >
             See Live Demo 🎂
           </Link>
           <Link 
             to="/admin" 
-            className="text-xs md:text-sm font-bold text-white bg-pink-500 hover:bg-pink-600 px-4 py-2 rounded-full shadow-md shadow-pink-100 hover:shadow-pink-200 transition-all"
+            className="text-[11px] sm:text-xs md:text-sm font-bold text-white bg-pink-500 hover:bg-pink-600 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-md shadow-pink-100 hover:shadow-pink-200 transition-all"
           >
             SaaS Creator Control ⚙️
           </Link>
@@ -101,10 +101,10 @@ export default function Landing() {
       </header>
 
       {/* Hero Section */}
-      <main className="relative z-10 max-w-7xl mx-auto w-full px-6 py-12 flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+      <main className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
         
         {/* Left column info & form */}
-        <div className="flex-1 space-y-8 text-center lg:text-left">
+        <div className="flex-1 w-full min-w-0 space-y-8 text-center lg:text-left">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -166,14 +166,15 @@ export default function Landing() {
           <div className="space-y-4 max-w-xl mx-auto lg:mx-0 text-left">
             <h4 className="font-bold text-slate-700 text-xs uppercase tracking-widest">⚡ TikTok-Style Instant Link sharing</h4>
             
-            <div className="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between border border-slate-800 gap-4 shadow-lg shadow-slate-900/10">
-              <div className="overflow-hidden">
+            {/* Full TikTok URL Display */}
+            <div className="bg-slate-900 text-white p-3 sm:p-4 rounded-2xl flex items-center justify-between border border-slate-800 gap-3 sm:gap-4 shadow-lg shadow-slate-900/10">
+              <div className="overflow-hidden w-full min-w-0">
                 <p className="text-[10px] text-pink-400 font-bold uppercase tracking-wider">Recipient Link</p>
                 <p className="font-mono text-xs text-slate-300 truncate mt-0.5">{sampleCardLink}</p>
               </div>
               <button 
                 onClick={copySampleLink}
-                className="flex-shrink-0 p-2.5 bg-white/10 hover:bg-white/20 rounded-xl transition-colors active:scale-95"
+                className="flex-shrink-0 p-2 sm:p-2.5 bg-white/10 hover:bg-white/20 rounded-xl transition-colors active:scale-95"
                 title="Copy demo link"
               >
                 {copied ? <Check size={16} className="text-green-400" /> : <Copy size={16} />}
@@ -183,7 +184,7 @@ export default function Landing() {
         </div>
 
         {/* Right column Interactive Preview Screen Mock */}
-        <div className="flex-1 w-full max-w-md relative">
+        <div className="flex-1 w-full min-w-0 max-w-sm sm:max-w-md relative mx-auto lg:mx-0">
           
           <motion.div
             initial={{ opacity: 0, rotate: 2 }}
@@ -236,7 +237,7 @@ export default function Landing() {
           </motion.div>
 
           {/* Underlay decoration */}
-          <div className="absolute top-8 right-[-16px] w-full h-[100%] rounded-[40px] bg-slate-100 hover:bg-pink-100 border-2 border-slate-200 z-10 transition-all pointer-events-none" />
+          <div className="absolute top-6 sm:top-8 right-[-8px] sm:right-[-16px] w-full h-[100%] rounded-[40px] bg-slate-100 hover:bg-pink-100 border-2 border-slate-200 z-10 transition-all pointer-events-none" />
         </div>
       </main>
 
