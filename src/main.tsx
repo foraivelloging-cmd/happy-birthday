@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import App from './App.tsx';
 import Admin from './Admin.tsx';
+import SuperAdmin from './SuperAdmin.tsx';
 import Landing from './Landing.tsx';
 import './index.css';
 
@@ -18,8 +19,11 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/b/:slug" element={<App />} />
         
         {/* Workspace Controls (Powered by Saqib) */}
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/admin/:slug" element={<Admin />} />
+        <Route path="/creator" element={<Admin />} />
+        <Route path="/creator/:slug" element={<Admin />} />
+
+        {/* Super Admin Dashboard */}
+        <Route path="/admin" element={<SuperAdmin />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,
