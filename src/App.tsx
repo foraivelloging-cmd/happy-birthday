@@ -750,7 +750,7 @@ export default function App() {
           >
             <h2 className="text-5xl md:text-7xl font-script text-pink-600 mb-12 drop-shadow-sm">Beautiful ♡♡=</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl relative">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-8 pb-8 md:grid md:grid-cols-3 md:gap-8 w-[100vw] px-8 -mx-8 md:w-full md:max-w-4xl md:mx-0 md:px-0 relative items-center md:items-start hide-scrollbar">
               {/* Cute bears cake sticker overlay */}
               <motion.img
                 src={CONFIG.stickers.bears_cake}
@@ -758,67 +758,68 @@ export default function App() {
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1 }}
-                className="absolute -bottom-10 -left-10 md:-left-20 w-40 md:w-56 z-50 drop-shadow-2xl float"
+                className="absolute -bottom-6 md:-bottom-10 left-4 md:-left-20 w-32 md:w-56 z-50 drop-shadow-2xl float pointer-events-none"
               />
+
+              {/* Side Hearts 1 */}
+              <motion.div 
+                initial={{ x: -100, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 100, delay: 0.4 }}
+                className="md:col-start-1 md:row-start-1 flex flex-col items-center justify-start relative top-0 md:-top-16 min-w-[70vw] md:min-w-0 flex-shrink-0 snap-center"
+              >
+                <motion.div 
+                  whileHover={{ scale: 1.15, rotate: -5 }}
+                  className="w-48 h-48 md:w-40 md:h-40 heart-clip bg-white p-2 shadow-xl rotate-[-15deg] cursor-pointer animate-gift-float"
+                >
+                  <img src={CONFIG.galleryImages[1]} className="w-full h-full object-cover heart-clip pointer-events-none" />
+                </motion.div>
+                {CONFIG.galleryCaptions?.[2] && (
+                  <p className="text-slate-500 font-script text-xl md:text-lg mt-4 md:mt-2 rotate-[-5deg] text-center max-w-[150px]">
+                    {CONFIG.galleryCaptions[2]}
+                  </p>
+                )}
+              </motion.div>
 
               {/* Center Heart */}
               <motion.div 
                 initial={{ scale: 0, rotate: -30 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 100, delay: 0.2 }}
-                className="md:col-start-2 md:row-start-1 flex flex-col items-center justify-center z-10 relative mt-16 md:mt-0"
+                className="md:col-start-2 md:row-start-1 flex flex-col items-center justify-center z-10 relative mt-0 md:mt-0 min-w-[80vw] md:min-w-0 flex-shrink-0 snap-center"
               >
                 <motion.p 
                   animate={{ y: [-5, 5, -5] }}
                   transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                  className="text-slate-600 font-bold mb-4 rotate-[-10deg] text-center max-w-[200px]"
+                  className="text-slate-600 font-bold mb-6 md:mb-4 rotate-[-10deg] text-center max-w-[200px]"
                 >
                   {(CONFIG.galleryCaptions && CONFIG.galleryCaptions[0]) || "My love 🔅"}
                 </motion.p>
                 <motion.div 
                   whileHover={{ scale: 1.1, rotate: 5 }}
-                  className="w-48 h-48 md:w-64 md:h-64 heart-clip bg-pink-200 p-2 shadow-xl cursor-pointer"
+                  className="w-56 h-56 md:w-64 md:h-64 heart-clip bg-pink-200 p-2 shadow-xl cursor-pointer"
                 >
                   <img src={CONFIG.galleryImages[0]} className="w-full h-full object-cover heart-clip pointer-events-none" />
                 </motion.div>
-                <p className="text-pink-500 font-script text-2xl md:text-3xl mt-4 text-center max-w-[240px]">
+                <p className="text-pink-500 font-script text-3xl md:text-3xl mt-6 md:mt-4 text-center max-w-[240px]">
                   {(CONFIG.galleryCaptions && CONFIG.galleryCaptions[1]) || "girlfriend"}
                 </p>
               </motion.div>
-
-              {/* Side Hearts */}
-              <motion.div 
-                initial={{ x: -100, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 100, delay: 0.4 }}
-                className="md:col-start-1 md:row-start-1 flex flex-col items-center justify-start relative top-0 md:-top-16"
-              >
-                <motion.div 
-                  whileHover={{ scale: 1.15, rotate: -5 }}
-                  className="w-32 h-32 md:w-40 md:h-40 heart-clip bg-white p-2 shadow-xl rotate-[-15deg] cursor-pointer animate-gift-float"
-                >
-                  <img src={CONFIG.galleryImages[1]} className="w-full h-full object-cover heart-clip pointer-events-none" />
-                </motion.div>
-                {CONFIG.galleryCaptions?.[2] && (
-                  <p className="text-slate-500 font-script text-lg mt-2 rotate-[-5deg] text-center max-w-[150px]">
-                    {CONFIG.galleryCaptions[2]}
-                  </p>
-                )}
-              </motion.div>
               
+              {/* Side Hearts 2 */}
               <motion.div 
                 initial={{ x: 100, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 100, delay: 0.6 }}
-                className="md:col-start-3 md:row-start-1 flex flex-col items-center justify-start relative top-0 md:-top-16"
+                className="md:col-start-3 md:row-start-1 flex flex-col items-center justify-start relative top-0 md:-top-16 min-w-[70vw] md:min-w-0 flex-shrink-0 snap-center"
               >
                 <motion.div 
                   whileHover={{ scale: 1.15, rotate: 15 }}
-                  className="w-32 h-32 md:w-40 md:h-40 heart-clip bg-white p-2 shadow-xl rotate-[10deg] cursor-pointer"
+                  className="w-48 h-48 md:w-40 md:h-40 heart-clip bg-white p-2 shadow-xl rotate-[10deg] cursor-pointer"
                 >
                   <img src={CONFIG.galleryImages[2]} className="w-full h-full object-cover heart-clip pointer-events-none" />
                 </motion.div>
-                <p className="text-slate-600 font-bold mt-4 text-center max-w-[160px]">
+                <p className="text-slate-600 font-bold mt-6 md:mt-4 text-center max-w-[160px] text-lg md:text-base">
                   {CONFIG.galleryCaptions?.[3] || "My Baby ⤴"}
                 </p>
               </motion.div>
@@ -827,11 +828,11 @@ export default function App() {
                 initial={{ y: 100, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 100, delay: 0.8 }}
-                className="md:col-start-1 md:row-start-2 flex items-center justify-center cursor-pointer"
+                className="md:col-start-1 md:row-start-2 flex items-center justify-center cursor-pointer min-w-[70vw] md:min-w-0 flex-shrink-0 snap-center"
               >
                  <motion.div 
                   whileHover={{ scale: 1.1, rotate: -10 }}
-                  className="w-36 h-36 md:w-48 md:h-48 heart-clip bg-white p-2 shadow-xl hover:rotate-[-5deg]"
+                  className="w-48 h-48 md:w-48 md:h-48 heart-clip bg-white p-2 shadow-xl hover:rotate-[-5deg]"
                 >
                   <img src={CONFIG.galleryImages[3]} className="w-full h-full object-cover heart-clip pointer-events-none" />
                 </motion.div>
@@ -841,11 +842,11 @@ export default function App() {
                 initial={{ y: 100, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 100, delay: 0.9 }}
-                className="md:col-start-3 md:row-start-2 flex items-center justify-center cursor-pointer"
+                className="md:col-start-3 md:row-start-2 flex items-center justify-center cursor-pointer min-w-[70vw] md:min-w-0 flex-shrink-0 snap-center pr-8 md:pr-0"
               >
                  <motion.div 
                   whileHover={{ scale: 1.1, rotate: 10 }}
-                  className="w-36 h-36 md:w-48 md:h-48 heart-clip bg-white p-2 shadow-xl hover:rotate-[5deg]"
+                  className="w-48 h-48 md:w-48 md:h-48 heart-clip bg-white p-2 shadow-xl hover:rotate-[5deg]"
                 >
                   <img src={CONFIG.photoUrl} className="w-full h-full object-cover heart-clip pointer-events-none" />
                 </motion.div>
