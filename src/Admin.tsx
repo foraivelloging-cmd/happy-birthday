@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase, AppConfig, DEFAULT_CONFIG, fallbackDatabase } from './lib/supabase';
-import { Save, Loader2, ArrowLeft, Image, Music, Upload, Check, AlertCircle, Copy, Link as LinkIcon, Sparkles } from 'lucide-react';
+import { Save, Loader2, ArrowLeft, Image, Music, Upload, Check, AlertCircle, Copy, Link as LinkIcon, Sparkles, Lock, Mail, Unlock } from 'lucide-react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 
@@ -8,6 +8,15 @@ export default function Admin() {
   const { slug: routeSlug } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
+  // Auth States
+  const [session, setSession] = useState<any>(null);
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
+  const [checkingAuth, setCheckingAuth] = useState(true);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,8 +35,52 @@ export default function Admin() {
   const [uploadingSlots, setUploadingSlots] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    fetchConfig();
-  }, [routeSlug]);
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setCheckingAuth(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (session) {
+      fetchConfig();
+    }
+  }, [routeSlug, session]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError('');
+    try {
+      if (authMode === 'register') {
+        const { error } = await supabase.auth.signUp({
+          email: authEmail,
+          password: authPassword,
+        });
+        if (error) throw error;
+        setAuthMode('login');
+        setAuthError('Registration successful! Please login.');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: authEmail,
+          password: authPassword,
+        });
+        if (error) throw error;
+      }
+    } catch (err: any) {
+      setAuthError(err.message || 'Authentication error');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>, field: 'photoUrl' | 'musicUrl') {
     const file = e.target.files?.[0];
@@ -342,6 +395,93 @@ export default function Admin() {
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-[#FFF0F5] flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <Loader2 className="animate-spin text-pink-500 mx-auto" size={48} />
+          <p className="font-hand font-bold text-slate-600 text-lg">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <div className="min-h-screen bg-[#FFF5F8] flex items-center justify-center p-4 py-8 font-sans">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md bg-white p-8 rounded-[32px] shadow-xl border border-pink-100 flex flex-col items-center space-y-6 relative overflow-hidden"
+        >
+          <div className="absolute top-0 right-0 p-6 opacity-10 select-none">
+            <Sparkles size={80} className="text-pink-500" />
+          </div>
+          
+          <div className="bg-pink-100 p-4 rounded-full text-pink-500 border-4 border-pink-50">
+            {authMode === 'login' ? <Lock size={32} /> : <Mail size={32} />}
+          </div>
+          <h2 className="text-2xl font-black text-slate-800 tracking-tight text-center">
+            {authMode === 'login' ? 'Welcome Back!' : 'Creator Registration'}
+          </h2>
+          <p className="text-sm font-medium text-slate-500 text-center uppercase tracking-wider relative z-10">
+            {authMode === 'login' ? 'Login to access the generator' : 'Register to unlock generation'}
+          </p>
+
+          <form onSubmit={handleAuth} className="w-full space-y-4 relative z-10">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Creator Email</label>
+              <input
+                type="email"
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                placeholder="you@email.com"
+                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-sm transition-all"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Secret Password</label>
+              <input
+                type="password"
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-sm transition-all"
+                required
+              />
+            </div>
+
+            {authError && (
+              <p className={`text-xs font-bold ${authError.includes('successful') ? 'text-green-500' : 'text-red-500'} text-center bg-red-50 p-3 rounded-xl`}>
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="w-full py-3.5 bg-gradient-to-r from-pink-500 via-rose-500 to-indigo-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-pink-200/50 transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+            >
+              {authLoading ? <Loader2 className="animate-spin" size={18} /> : (authMode === 'login' ? <Unlock size={18} /> : <Lock size={18} />)}
+              {authLoading ? 'Verifying...' : (authMode === 'login' ? 'Secure Login' : 'Register Creator Account')}
+            </button>
+          </form>
+
+          <div className="pt-2 border-t border-slate-100 w-full text-center relative z-10">
+            <button
+              type="button"
+              onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setAuthError(''); }}
+              className="text-xs font-bold text-pink-500 hover:text-pink-600 transition-colors"
+            >
+              {authMode === 'login' ? 'Need a creator account? Register here.' : 'Already registered? Login here.'}
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FFF0F5] flex items-center justify-center">
@@ -361,9 +501,17 @@ export default function Admin() {
         <Link to="/" className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-pink-600 transition-colors bg-white px-4 py-2 rounded-full border border-pink-100 shadow-sm">
           <ArrowLeft size={14} /> Back to Portal
         </Link>
-        <div className="text-right text-xs">
-          <span className="text-slate-400 font-medium">Platform Creator: </span>
-          <span className="font-hand font-bold text-[#E21B70] uppercase tracking-wider text-[13px]">Saqib ✨</span>
+        <div className="flex items-center gap-4 text-right text-xs">
+          <div>
+            <span className="text-slate-400 font-medium">Platform Creator: </span>
+            <span className="font-hand font-bold text-[#E21B70] uppercase tracking-wider text-[13px]">Saqib ✨</span>
+          </div>
+          <button
+            onClick={() => supabase.auth.signOut()}
+            className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-red-500 transition-colors bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm"
+          >
+            Logout
+          </button>
         </div>
       </div>
 
@@ -935,42 +1083,6 @@ export default function Admin() {
                 {saving ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
                 {saving ? 'Saving Custom Template...' : 'Save & Generate Shareable Link ✨'}
               </button>
-            </div>
-            
-            {/* Guide Info panel */}
-            <div className="bg-gradient-to-br from-indigo-50 to-pink-50/50 text-slate-700 p-6 rounded-2xl text-xs space-y-2.5 border border-indigo-100/50">
-              <strong className="text-sm font-hand text-indigo-900 block flex items-center gap-1.5 font-bold">
-                <AlertCircle size={16} /> Supabase SQL Configuration Instructions
-              </strong>
-              <p>
-                To sync cards continuously for all internet viewers, run the following SQL script inside the <b>SQL Editor</b> panel inside your Supabase client dashboard:
-              </p>
-              <pre className="bg-slate-900 text-pink-300 p-4 rounded-xl overflow-x-auto text-[11px] font-mono leading-relaxed select-all">
-{`CREATE TABLE IF NOT EXISTS app_config (
-  id TEXT PRIMARY KEY,
-  "receiverName" TEXT,
-  "targetDate" TEXT,
-  "customMessage" TEXT,
-  "photoUrl" TEXT,
-  "musicUrl" TEXT,
-  "galleryImages" JSONB,
-  "coupleImages" JSONB,
-  "galleryCaptions" JSONB,
-  "coupleCaptions" JSONB,
-  "themePreset" TEXT,
-  "fallingEffect" TEXT,
-  "challengeQuestion" TEXT,
-  "challengeAnswer" TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
-);
-
--- Enable select and upsert for everyone for instant client access
-ALTER TABLE app_config ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Enable read for all" ON app_config;
-DROP POLICY IF EXISTS "Enable upsert for all" ON app_config;
-CREATE POLICY "Enable read for all" ON app_config FOR SELECT USING (true);
-CREATE POLICY "Enable upsert for all" ON app_config FOR ALL USING (true) WITH CHECK (true);`}
-              </pre>
             </div>
           </form>
         </div>
