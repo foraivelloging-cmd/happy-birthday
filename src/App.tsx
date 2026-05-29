@@ -18,6 +18,7 @@ import { useParams, Link } from "react-router-dom";
 import { Balloons } from "./components/Balloons";
 import { Countdown } from "./components/Countdown";
 import { FloatingHearts } from "./components/FloatingHearts";
+import PWAInstaller from "./components/PWAInstaller";
 import {
   supabase,
   DEFAULT_CONFIG,
@@ -1631,6 +1632,8 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <PWAInstaller />
     </div>
   );
 }

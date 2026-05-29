@@ -17,6 +17,7 @@ import {
   Lock,
 } from "lucide-react";
 import { supabase, fallbackDatabase } from "./lib/supabase";
+import PWAInstaller from "./components/PWAInstaller";
 
 export default function Landing() {
   const [findSlugInput, setFindSlugInput] = useState("");
@@ -391,6 +392,9 @@ export default function Landing() {
           </span>
         </div>
       </footer>
+
+      {/* Dynamic PWA installation trigger */}
+      <PWAInstaller />
     </div>
   );
 }

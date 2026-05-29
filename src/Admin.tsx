@@ -29,6 +29,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { motion } from "motion/react";
+import PWAInstaller from "./components/PWAInstaller";
 
 export default function Admin() {
   const { slug: routeSlug } = useParams();
@@ -61,6 +62,30 @@ export default function Admin() {
   const [uploadingSlots, setUploadingSlots] = useState<Record<string, boolean>>(
     {},
   );
+
+  // Native PWA States for Admin Header
+  const [pwaPrompt, setPwaPrompt] = useState<any>(null);
+  const [canInstallPwa, setCanInstallPwa] = useState(false);
+
+  useEffect(() => {
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setPwaPrompt(e);
+      setCanInstallPwa(true);
+    };
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+  }, []);
+
+  const triggerPwaInstall = async () => {
+    if (!pwaPrompt) return;
+    pwaPrompt.prompt();
+    const { outcome } = await pwaPrompt.userChoice;
+    if (outcome === "accepted") {
+      setCanInstallPwa(false);
+      setPwaPrompt(null);
+    }
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -683,12 +708,22 @@ export default function Admin() {
     <div className="min-h-screen bg-[#FFF5F8] py-8 px-4 sm:px-6 lg:px-8 font-sans">
       {/* Upper bar with dynamic watermark */}
       <div className="max-w-4xl mx-auto flex justify-between items-center mb-6">
-        <Link
-          to="/"
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-pink-600 transition-colors bg-white px-4 py-2 rounded-full border border-pink-100 shadow-sm"
-        >
-          <ArrowLeft size={14} /> Back to Portal
-        </Link>
+        <div className="flex gap-2 items-center">
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-pink-600 transition-colors bg-white px-4 py-2 rounded-full border border-pink-100 shadow-sm"
+          >
+            <ArrowLeft size={14} /> Back to Portal
+          </Link>
+          {canInstallPwa && (
+            <button
+              onClick={triggerPwaInstall}
+              className="flex items-center gap-1.5 text-xs font-extrabold text-white bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 px-4 py-2 rounded-full shadow-sm animate-pulse transition-all active:scale-95 cursor-pointer"
+            >
+              <Sparkles size={12} /> Install Creator App 📲
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-4 text-right text-xs">
           <div>
             <span className="text-slate-400 font-medium">
@@ -1544,6 +1579,9 @@ export default function Admin() {
           </span>
         </div>
       </div>
+
+      {/* Dynamic PWA installation trigger */}
+      <PWAInstaller />
     </div>
   );
 }

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF3366" />
+      <stop offset="50%" stop-color="#EC4899" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    
+    <!-- Cake Icing Gradient -->
+    <linearGradient id="icingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FFF0F5" />
+    </linearGradient>
+
+    <!-- Shadow Filter -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Fill-screen background with NO margins for maskable display -->
+  <rect width="512" height="512" fill="url(#bgGrad)" />
+
+  <!-- Scale slightly to fit inside safely away from margins -->
+  <g transform="translate(0, 10)">
+    <!-- Confetti & Sparkles -->
+    <circle cx="100" cy="140" r="10" fill="#FFEB3B" opacity="0.8" />
+    <circle cx="412" cy="180" r="15" fill="#4CAF50" opacity="0.6" />
+    <circle cx="120" cy="380" r="12" fill="#E91E63" opacity="0.7" />
+    <circle cx="390" cy="350" r="8" fill="#00BCD4" opacity="0.8" />
+    <circle cx="200" cy="100" r="6" fill="#FFFFFF" opacity="0.9" />
+
+    <!-- Sparkle Stars -->
+    <path d="M 340 100 Q 340 120 360 120 Q 340 120 340 140 Q 340 120 320 120 Q 340 120 340 100" fill="#FFEB3B" />
+    <path d="M 150 250 Q 150 258 158 258 Q 150 258 150 266 Q 150 258 142 258 Q 150 258 150 250" fill="#FFFFFF" />
+
+    <!-- The Birthday Cake Group with shadow -->
+    <g filter="url(#shadow)">
+      <!-- Candle Flame -->
+      <path d="M 256 125 C 245 145 250 162 256 162 C 262 162 267 145 256 125 Z" fill="#FF5722" />
+      <path d="M 256 135 C 250 145 253 158 256 158 C 259 158 262 145 256 135 Z" fill="#FFEB3B" />
+      
+      <!-- Candle Wick -->
+      <rect x="254" y="162" width="4" height="12" rx="2" fill="#795548" />
+
+      <!-- Candle Body -->
+      <rect x="248" y="174" width="16" height="42" rx="3" fill="#00BCD4" />
+      <path d="M 248 185 L 264 179" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+      <path d="M 248 200 L 264 194" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+      
+      <!-- Upper Cake Layer (Pastry) -->
+      <rect x="176" y="270" width="160" height="70" rx="10" fill="#EC4899" />
+      <path d="M 176 270 Q 176 295 196 295 Q 216 295 216 285 Q 216 298 236 298 Q 256 298 256 288 Q 256 300 276 300 Q 296 300 296 285 Q 296 292 316 292 Q 336 292 336 270 Z" fill="url(#icingGrad)" />
+      
+      <!-- Lower Cake Layer (Pastry) -->
+      <rect x="136" y="340" width="240" height="90" rx="12" fill="#8B5CF6" />
+      <path d="M 136 340 Q 136 370 160 370 Q 184 370 184 355 Q 184 375 208 375 Q 232 375 232 360 Q 232 378 256 378 Q 280 378 280 360 Q 280 375 304 375 Q 328 375 328 355 Q 328 370 352 370 Q 376 370 376 340 Z" fill="url(#icingGrad)" />
+
+      <!-- Sprinkles on Frosting -->
+      <circle cx="160" cy="355" r="4" fill="#FF5722" />
+      <circle cx="210" cy="365" r="4" fill="#4CAF50" />
+      <circle cx="270" cy="360" r="4" fill="#E91E63" />
+      <circle cx="320" cy="365" r="4" fill="#FFEB3B" />
+      <circle cx="350" cy="355" r="4" fill="#00BCD4" />
+
+      <circle cx="200" cy="285" r="3.5" fill="#E91E63" />
+      <circle cx="240" cy="288" r="3.5" fill="#FFEB3B" />
+      <circle cx="280" cy="285" r="3.5" fill="#00BCD4" />
+      <circle cx="310" cy="280" r="3.5" fill="#4CAF50" />
+    </g>
+
+    <!-- Little Hearts on top side -->
+    <path d="M 140 180 C 130 160, 100 160, 100 185 C 100 210, 140 230, 140 240 C 140 230, 180 210, 180 185 C 180 160, 150 160, 140 180 Z" fill="#FF6B8B" transform="scale(0.5) translate(220,100) rotate(-15)" />
+    <path d="M 140 180 C 130 160, 100 160, 100 185 C 100 210, 140 230, 140 240 C 140 230, 180 210, 180 185 C 180 160, 150 160, 140 180 Z" fill="#FF4757" transform="scale(0.4) translate(790,300) rotate(20)" />
+  </g>
+</svg>
