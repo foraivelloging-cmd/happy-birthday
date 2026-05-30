@@ -169,6 +169,69 @@ export default function App() {
   const [openedPenguins, setOpenedPenguins] = useState<number[]>([]);
   const [wishText, setWishText] = useState("");
   const [wishSent, setWishSent] = useState(false);
+  const [isSendingWish, setIsSendingWish] = useState(false);
+
+  const handleSendWish = async () => {
+    if (!wishText.trim() || isSendingWish) return;
+    setIsSendingWish(true);
+
+    try {
+      const targetSlug = slug || "saqib";
+
+      const newReply = {
+        id: crypto.randomUUID(),
+        text: wishText.trim(),
+        date: new Date().toISOString(),
+      };
+
+      // 1. Fetch current config to get existing replies
+      const { data: currentData, error: fetchError } = await supabase
+        .from("app_config")
+        .select("replies")
+        .eq("id", targetSlug)
+        .single();
+
+      let existingReplies = [];
+      if (!fetchError && currentData && currentData.replies) {
+        existingReplies = Array.isArray(currentData.replies)
+          ? currentData.replies
+          : [];
+      }
+
+      const updatedReplies = [...existingReplies, newReply];
+
+      // 2. Upsert it back
+      const { error: updateError } = await supabase
+        .from("app_config")
+        .update({ replies: updatedReplies })
+        .eq("id", targetSlug);
+
+      if (updateError) {
+        console.warn(
+          "Could not save reply to Supabase (maybe missing 'replies' column), falling back to local storage...",
+          updateError,
+        );
+        // Fallback to local storage
+        const local = fallbackDatabase.get(targetSlug) || {};
+        local.replies = updatedReplies;
+        fallbackDatabase.save(targetSlug, local);
+      } else {
+        // Also update local storage just to be safe
+        const local = fallbackDatabase.get(targetSlug) || {};
+        local.replies = updatedReplies;
+        fallbackDatabase.save(targetSlug, local);
+      }
+
+      setWishSent(true);
+    } catch (err) {
+      console.warn("Error sending wish:", err);
+      // Fallback
+      setWishSent(true);
+    } finally {
+      setIsSendingWish(false);
+    }
+  };
+
   const [challengeUnlocked, setChallengeUnlocked] = useState(false);
   const [challengeAttempt, setChallengeAttempt] = useState("");
   const [challengeError, setChallengeError] = useState(false);
@@ -1395,14 +1458,15 @@ export default function App() {
                     className="w-full p-4 md:p-6 rounded-2xl md:rounded-3xl border-4 border-pink-200 outline-none focus:border-red-400 focus:ring-4 focus:ring-red-100 bg-white shadow-inner resize-none h-24 md:h-32 text-slate-700 font-hand text-xl md:text-2xl"
                   />
                   <button
-                    onClick={() => {
-                      if (wishText.trim()) {
-                        setWishSent(true);
-                      }
-                    }}
-                    className="button-pop bg-gradient-to-r from-red-400 to-pink-500 text-white font-bold py-3 md:py-4 px-6 md:px-8 rounded-full shadow-lg text-lg md:text-xl"
+                    onClick={handleSendWish}
+                    disabled={isSendingWish}
+                    className={`button-pop bg-gradient-to-r ${isSendingWish ? "from-slate-400 to-slate-500" : "from-red-400 to-pink-500"} text-white font-bold py-3 md:py-4 px-6 md:px-8 rounded-full shadow-lg text-lg md:text-xl flex items-center justify-center gap-2`}
                   >
-                    Send Wish ✨
+                    {isSendingWish ? (
+                      <Loader2 className="animate-spin" size={24} />
+                    ) : (
+                      "Send Wish ✨"
+                    )}
                   </button>
                 </div>
               ) : (

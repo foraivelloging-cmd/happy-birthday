@@ -351,6 +351,29 @@ CREATE POLICY "Enable delete for all" ON invite_codes FOR DELETE USING (true);`}
                 />
               </div>
 
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-3 mt-4">
+                <h3 className="text-sm font-bold text-amber-400">
+                  Update Missing Columns (Run in SQL Editor)
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  If data is failing to save online, run this script to add
+                  missing properties:
+                </p>
+                <textarea
+                  readOnly
+                  className="w-full h-24 bg-black/50 text-[10px] text-green-400 font-mono p-3 rounded-lg border border-slate-800 outline-none resize-none"
+                  value={`ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "galleryImages" JSONB;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "coupleImages" JSONB;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "galleryCaptions" JSONB;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "coupleCaptions" JSONB;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "themePreset" TEXT;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "fallingEffect" TEXT;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "challengeQuestion" TEXT;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "challengeAnswer" TEXT;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "replies" JSONB;`}
+                />
+              </div>
+
               {/* List of Codes */}
               <div className="space-y-3">
                 <h3 className="text-sm font-bold text-slate-700">

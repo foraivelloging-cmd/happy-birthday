@@ -49,6 +49,8 @@ export default function Admin() {
   const [saving, setSaving] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [customSlug, setCustomSlug] = useState("");
+  const [activeTab, setActiveTab] = useState<"builder" | "inbox">("builder");
+  const [inboxReplies, setInboxReplies] = useState<any[]>([]);
 
   const [config, setConfig] = useState<AppConfig>({
     ...DEFAULT_CONFIG,
@@ -74,7 +76,8 @@ export default function Admin() {
       setCanInstallPwa(true);
     };
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
-    return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+    return () =>
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
   }, []);
 
   const triggerPwaInstall = async () => {
@@ -216,8 +219,6 @@ export default function Admin() {
 
   async function fetchConfig() {
     setLoading(true);
-    setMessage("");
-    setSaveSuccess(false);
 
     const activeSlug = routeSlug || searchParams.get("slug") || "";
     const namePrefill = searchParams.get("name") || "";
@@ -299,6 +300,21 @@ export default function Admin() {
           challengeQuestion: foundData.challengeQuestion || "",
           challengeAnswer: foundData.challengeAnswer || "",
         });
+
+        // Parse replies if they exist
+        if (foundData.replies && Array.isArray(foundData.replies)) {
+          setInboxReplies(foundData.replies);
+        } else if (typeof foundData.replies === "string") {
+          try {
+            setInboxReplies(JSON.parse(foundData.replies));
+          } catch (e) {
+            console.error("Failed to parse replies", e);
+            setInboxReplies([]);
+          }
+        } else {
+          setInboxReplies([]);
+        }
+
         setLoading(false);
         return;
       }
@@ -388,9 +404,26 @@ export default function Admin() {
         }
       } else {
         console.warn(
-          "Supabase standard write issue, trying normal insert/fallback:",
+          "Supabase full write issue, trying base core payload fallback:",
           error.message,
         );
+        // Fallback for missing SQL columns
+        const basePayload = {
+          id: safeSlugParam,
+          receiverName: config.receiverName,
+          creatorName: config.creatorName || "Saqib",
+          targetDate: config.targetDate,
+          customMessage: config.customMessage,
+          photoUrl: config.photoUrl,
+          musicUrl: config.musicUrl,
+        };
+        const { error: baseError } = await supabase
+          .from("app_config")
+          .upsert(basePayload, { onConflict: "id" });
+
+        if (!baseError) {
+          savedOnline = true;
+        }
       }
     } catch (error: any) {
       console.warn(
@@ -418,7 +451,7 @@ export default function Admin() {
 
     // Direct redirection mapping to newly selected route parameter
     if (safeSlugParam !== routeSlug) {
-      navigate(`/admin/${safeSlugParam}`, { replace: true });
+      navigate(`/creator/${safeSlugParam}`, { replace: true });
     }
   }
 
@@ -774,798 +807,870 @@ export default function Admin() {
           </div>
         </div>
 
+        {/* Workspace Tabs */}
+        <div className="flex border-b border-pink-100 bg-slate-50">
+          <button
+            onClick={() => setActiveTab("builder")}
+            className={`flex-1 py-4 text-sm font-bold flex items-center justify-center gap-2 transition-colors ${activeTab === "builder" ? "text-pink-600 bg-white border-b-2 border-pink-500 shadow-sm" : "text-slate-500 hover:text-slate-700 hover:bg-slate-100/50"}`}
+          >
+            <Sparkles size={16} />
+            Card Builder
+          </button>
+          <button
+            onClick={() => setActiveTab("inbox")}
+            className={`flex-1 py-4 text-sm font-bold flex items-center justify-center gap-2 transition-colors ${activeTab === "inbox" ? "text-pink-600 bg-white border-b-2 border-pink-500 shadow-sm" : "text-slate-500 hover:text-slate-700 hover:bg-slate-100/50"}`}
+          >
+            <Mail size={16} />
+            Inbox Replies{" "}
+            {inboxReplies.length > 0 && (
+              <span className="bg-pink-500 text-white text-[10px] px-2 py-0.5 rounded-full">
+                {inboxReplies.length}
+              </span>
+            )}
+          </button>
+        </div>
+
         <div className="p-6 md:p-8">
-          {/* Output message inside box dynamically */}
-          {message && (
-            <div
-              className={`p-5 rounded-2xl mb-6 flex gap-3 ${message.includes("failed") || message.includes("error") ? "bg-red-50 text-red-700 border border-red-100" : "bg-green-50 text-green-700 border border-green-100"}`}
-            >
-              <Check
-                className="flex-shrink-0 text-green-500 mt-0.5"
-                size={18}
-              />
-              <div>
-                <p className="font-bold text-sm">Action Result</p>
-                <p className="text-xs mt-0.5">{message}</p>
-              </div>
+          {activeTab === "inbox" && (
+            <div className="space-y-6">
+              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                <Mail className="text-pink-500" /> Celebrant Inbox
+              </h2>
+              <p className="text-sm text-slate-500">
+                When the celebrant views your card and sends a sweet wish, it
+                will appear here.
+              </p>
+
+              {inboxReplies.length === 0 ? (
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-10 text-center">
+                  <Mail size={48} className="mx-auto text-slate-300 mb-4" />
+                  <h3 className="text-lg font-bold text-slate-600">
+                    No replies yet
+                  </h3>
+                  <p className="text-slate-400 text-xs mt-1">
+                    Share your card to get responses!
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {inboxReplies.map((reply: any, idx: number) => (
+                    <div
+                      key={reply.id || idx}
+                      className="bg-white border-2 border-pink-100 rounded-2xl p-5 shadow-sm relative overflow-hidden"
+                    >
+                      <div className="absolute top-0 right-0 bg-pink-100 text-pink-600 text-[10px] font-bold px-3 py-1 rounded-bl-xl">
+                        {reply.date
+                          ? new Date(reply.date).toLocaleString()
+                          : "Just now"}
+                      </div>
+                      <p className="font-hand text-xl text-slate-700 mt-2">
+                        {reply.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
-          {/* If successfully generated, display TikTok-style Instant Link pop */}
-          {saveSuccess && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="mb-8 p-6 bg-indigo-50/70 rounded-3xl border-2 border-indigo-200 flex flex-col md:flex-row items-center justify-between gap-6 shadow-inner"
-            >
-              <div className="space-y-1 text-center md:text-left">
-                <span className="bg-indigo-200 text-indigo-700 text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full inline-block">
-                  Live Link Active 🚀
-                </span>
-                <h4 className="font-bold text-slate-800 text-base font-hand mt-1">
-                  Generated Surprise Link for {config.receiverName}!
-                </h4>
-                <p className="font-mono text-xs text-indigo-900 truncate max-w-lg mt-0.5">
-                  {getCelebrantLink()}
-                </p>
+          <div style={{ display: activeTab === "builder" ? "block" : "none" }}>
+            {/* Output message inside box dynamically */}
+            {message && (
+              <div
+                className={`p-5 rounded-2xl mb-6 flex gap-3 ${message.includes("failed") || message.includes("error") ? "bg-red-50 text-red-700 border border-red-100" : "bg-green-50 text-green-700 border border-green-100"}`}
+              >
+                <Check
+                  className="flex-shrink-0 text-green-500 mt-0.5"
+                  size={18}
+                />
+                <div>
+                  <p className="font-bold text-sm">Action Result</p>
+                  <p className="text-xs mt-0.5">{message}</p>
+                </div>
+              </div>
+            )}
+
+            {/* If successfully generated, display TikTok-style Instant Link pop */}
+            {saveSuccess && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="mb-8 p-6 bg-indigo-50/70 rounded-3xl border-2 border-indigo-200 flex flex-col md:flex-row items-center justify-between gap-6 shadow-inner"
+              >
+                <div className="space-y-1 text-center md:text-left">
+                  <span className="bg-indigo-200 text-indigo-700 text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full inline-block">
+                    Live Link Active 🚀
+                  </span>
+                  <h4 className="font-bold text-slate-800 text-base font-hand mt-1">
+                    Generated Surprise Link for {config.receiverName}!
+                  </h4>
+                  <p className="font-mono text-xs text-indigo-900 truncate max-w-lg mt-0.5">
+                    {getCelebrantLink()}
+                  </p>
+                </div>
+
+                <div className="flex gap-2.5 w-full md:w-auto">
+                  <button
+                    onClick={copyCelebrantLink}
+                    className="flex-1 md:flex-none px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow shadow-indigo-200"
+                  >
+                    {copiedLink ? (
+                      <Check size={14} className="text-green-300" />
+                    ) : (
+                      <Copy size={14} />
+                    )}
+                    {copiedLink ? "Copied!" : "Copy Link"}
+                  </button>
+                  <Link
+                    to={`/card/${customSlug}`}
+                    className="flex-1 md:flex-none px-5 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow"
+                  >
+                    <LinkIcon size={14} />
+                    Open Card
+                  </Link>
+                </div>
+              </motion.div>
+            )}
+
+            <form onSubmit={handleSave} className="space-y-8 font-sans">
+              {/* Step 1: Link name Slug */}
+              <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 space-y-4">
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 bg-[#E21B70] text-white rounded-lg text-xs font-bold leading-none">
+                    A
+                  </span>
+                  <h3 className="font-bold text-slate-800 text-sm md:text-base">
+                    Choose Shareable Link Path (Slug)
+                  </h3>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                    Custom Sub-Link Address
+                  </label>
+                  <div className="flex flex-col md:flex-row gap-3">
+                    <div className="flex-1 flex rounded-xl border-2 border-slate-200 focus-within:border-pink-400 focus-within:ring-4 focus-within:ring-pink-100 overflow-hidden bg-white transition-all">
+                      <span className="bg-slate-100 text-slate-500 px-4 py-3 text-xs md:text-sm font-medium flex items-center select-none border-r border-slate-200 truncate">
+                        {window.location.origin}/card/
+                      </span>
+                      <input
+                        type="text"
+                        value={customSlug}
+                        onChange={(e) =>
+                          setCustomSlug(
+                            e.target.value
+                              .toLowerCase()
+                              .replace(/[^a-z0-9]/g, "-"),
+                          )
+                        }
+                        className="flex-1 px-4 py-3 outline-none text-xs md:text-sm font-semibold text-pink-600 min-w-[100px]"
+                        placeholder="example-name"
+                        required
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (customSlug) {
+                            navigator.clipboard.writeText(
+                              `${window.location.origin}/card/${customSlug}`,
+                            );
+                            setCopiedLink(true);
+                            setTimeout(() => setCopiedLink(false), 2000);
+                          }
+                        }}
+                        className="whitespace-nowrap px-4 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                      >
+                        {copiedLink ? (
+                          <Check size={14} className="text-green-500" />
+                        ) : (
+                          <Copy size={14} />
+                        )}
+                        {copiedLink ? "Copied!" : "Copy"}
+                      </button>
+                      <a
+                        href={`/card/${customSlug || "preview"}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="whitespace-nowrap px-4 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                      >
+                        <ExternalLink size={14} />
+                        Open
+                      </a>
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-2">
+                    Just like TikTok, this creates a customizable URL for your
+                    recipient. Users will see the surprise at this address!
+                  </p>
+                </div>
               </div>
 
-              <div className="flex gap-2.5 w-full md:w-auto">
-                <button
-                  onClick={copyCelebrantLink}
-                  className="flex-1 md:flex-none px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow shadow-indigo-200"
-                >
-                  {copiedLink ? (
-                    <Check size={14} className="text-green-300" />
-                  ) : (
-                    <Copy size={14} />
-                  )}
-                  {copiedLink ? "Copied!" : "Copy Link"}
-                </button>
-                <a
-                  href={`/card/${customSlug}`}
-                  target="_blank"
-                  className="flex-1 md:flex-none px-5 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow"
-                >
-                  <LinkIcon size={14} />
-                  Open Card
-                </a>
-              </div>
-            </motion.div>
-          )}
+              {/* Step 2: Recipient Customization */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 bg-pink-500 text-white rounded-lg text-xs font-bold leading-none">
+                    B
+                  </span>
+                  <h3 className="font-bold text-slate-800 text-sm md:text-base">
+                    Recipient Details
+                  </h3>
+                </div>
 
-          <form onSubmit={handleSave} className="space-y-8 font-sans">
-            {/* Step 1: Link name Slug */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 space-y-4">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-[#E21B70] text-white rounded-lg text-xs font-bold leading-none">
-                  A
-                </span>
-                <h3 className="font-bold text-slate-800 text-sm md:text-base">
-                  Choose Shareable Link Path (Slug)
-                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                      Creator's Name
+                    </label>
+                    <input
+                      type="text"
+                      name="creatorName"
+                      value={config.creatorName}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-sm font-medium"
+                      placeholder="Saqib"
+                      required
+                    />
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      Shows up in the footer as "Powered by ..."
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                      Recipient's Name
+                    </label>
+                    <input
+                      type="text"
+                      name="receiverName"
+                      value={config.receiverName}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-sm font-medium"
+                      required
+                    />
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      This dynamically pre-fills all slideshows & messages!
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-xs font-bold text-[#E21B70] uppercase tracking-wider mb-2 flex items-center gap-1.5 font-sans">
+                      📅 Date & Time Picker (Easy Calendar Mode)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={formatToDateTimeLocal(config.targetDate)}
+                      onChange={handleDatePickerChange}
+                      className="w-full px-4 py-3 bg-[#FFF5F8] border-2 border-pink-100 rounded-xl focus:border-pink-400 outline-none transition-all text-sm font-semibold text-slate-700 font-sans"
+                      required
+                    />
+
+                    <div className="mt-3">
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                        ISO UTC Value (Saved Automatically)
+                      </label>
+                      <input
+                        type="text"
+                        name="targetDate"
+                        value={config.targetDate}
+                        onChange={handleChange}
+                        placeholder="2026-06-05T00:00:00Z"
+                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-500"
+                        required
+                      />
+                    </div>
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      No need to manually type codes! Click the datetime picker
+                      above to select the ideal birthday countdown clock.
+                    </p>
+                  </div>
+                </div>
               </div>
+
+              {/* Step 3: Message Content */}
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  Custom Sub-Link Address
+                  Personal Romantic Wish Note
                 </label>
-                <div className="flex flex-col md:flex-row gap-3">
-                  <div className="flex-1 flex rounded-xl border-2 border-slate-200 focus-within:border-pink-400 focus-within:ring-4 focus-within:ring-pink-100 overflow-hidden bg-white transition-all">
-                    <span className="bg-slate-100 text-slate-500 px-4 py-3 text-xs md:text-sm font-medium flex items-center select-none border-r border-slate-200 truncate">
-                      {window.location.origin}/card/
-                    </span>
-                    <input
-                      type="text"
-                      value={customSlug}
-                      onChange={(e) =>
-                        setCustomSlug(
-                          e.target.value
-                            .toLowerCase()
-                            .replace(/[^a-z0-9]/g, "-"),
-                        )
-                      }
-                      className="flex-1 px-4 py-3 outline-none text-xs md:text-sm font-semibold text-pink-600 min-w-[100px]"
-                      placeholder="example-name"
-                      required
-                    />
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (customSlug) {
-                          navigator.clipboard.writeText(
-                            `${window.location.origin}/card/${customSlug}`,
-                          );
-                          setCopiedLink(true);
-                          setTimeout(() => setCopiedLink(false), 2000);
-                        }
-                      }}
-                      className="whitespace-nowrap px-4 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
-                    >
-                      {copiedLink ? (
-                        <Check size={14} className="text-green-500" />
-                      ) : (
-                        <Copy size={14} />
-                      )}
-                      {copiedLink ? "Copied!" : "Copy"}
-                    </button>
-                    <a
-                      href={`/card/${customSlug || "preview"}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="whitespace-nowrap px-4 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
-                    >
-                      <ExternalLink size={14} />
-                      Open
-                    </a>
-                  </div>
-                </div>
-                <p className="text-[10px] text-slate-400 mt-2">
-                  Just like TikTok, this creates a customizable URL for your
-                  recipient. Users will see the surprise at this address!
-                </p>
-              </div>
-            </div>
-
-            {/* Step 2: Recipient Customization */}
-            <div className="space-y-6">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-pink-500 text-white rounded-lg text-xs font-bold leading-none">
-                  B
-                </span>
-                <h3 className="font-bold text-slate-800 text-sm md:text-base">
-                  Recipient Details
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    Creator's Name
-                  </label>
-                  <input
-                    type="text"
-                    name="creatorName"
-                    value={config.creatorName}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-sm font-medium"
-                    placeholder="Saqib"
-                    required
-                  />
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Shows up in the footer as "Powered by ..."
-                  </p>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    Recipient's Name
-                  </label>
-                  <input
-                    type="text"
-                    name="receiverName"
-                    value={config.receiverName}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-sm font-medium"
-                    required
-                  />
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    This dynamically pre-fills all slideshows & messages!
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-bold text-[#E21B70] uppercase tracking-wider mb-2 flex items-center gap-1.5 font-sans">
-                    📅 Date & Time Picker (Easy Calendar Mode)
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={formatToDateTimeLocal(config.targetDate)}
-                    onChange={handleDatePickerChange}
-                    className="w-full px-4 py-3 bg-[#FFF5F8] border-2 border-pink-100 rounded-xl focus:border-pink-400 outline-none transition-all text-sm font-semibold text-slate-700 font-sans"
-                    required
-                  />
-
-                  <div className="mt-3">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                      ISO UTC Value (Saved Automatically)
-                    </label>
-                    <input
-                      type="text"
-                      name="targetDate"
-                      value={config.targetDate}
-                      onChange={handleChange}
-                      placeholder="2026-06-05T00:00:00Z"
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-500"
-                      required
-                    />
-                  </div>
-                  <p className="text-[10px] text-slate-400 mt-1">
-                    No need to manually type codes! Click the datetime picker
-                    above to select the ideal birthday countdown clock.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Step 3: Message Content */}
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Personal Romantic Wish Note
-              </label>
-              <textarea
-                name="customMessage"
-                value={config.customMessage}
-                onChange={handleChange}
-                rows={7}
-                className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-sm resize-y leading-relaxed"
-                required
-              />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Markdown spacing is fully supported! Make it sweet and close to
-                your heart.
-              </p>
-            </div>
-
-            {/* Step 4: Photo Selection */}
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Surprise Cover Image URL
-              </label>
-              <div className="flex flex-col gap-4">
-                <input
-                  type="url"
-                  name="photoUrl"
-                  value={config.photoUrl}
+                <textarea
+                  name="customMessage"
+                  value={config.customMessage}
                   onChange={handleChange}
-                  className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-xs text-slate-600 font-mono"
-                  placeholder="Paste direct picture address or use upload..."
+                  rows={7}
+                  className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-sm resize-y leading-relaxed"
                   required
                 />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Markdown spacing is fully supported! Make it sweet and close
+                  to your heart.
+                </p>
+              </div>
 
-                {/* Upload Section */}
-                <div className="border-2 border-dashed border-pink-200 hover:border-pink-300 rounded-2xl p-5 bg-pink-50/10 flex flex-col md:flex-row items-center justify-between gap-4 transition-all">
-                  <div className="flex items-center gap-3">
-                    <div className="p-3 bg-pink-50 text-[#E21B70] rounded-2xl">
-                      <Image size={24} />
+              {/* Step 4: Photo Selection */}
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                  Surprise Cover Image URL
+                </label>
+                <div className="flex flex-col gap-4">
+                  <input
+                    type="url"
+                    name="photoUrl"
+                    value={config.photoUrl}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-xs text-slate-600 font-mono"
+                    placeholder="Paste direct picture address or use upload..."
+                    required
+                  />
+
+                  {/* Upload Section */}
+                  <div className="border-2 border-dashed border-pink-200 hover:border-pink-300 rounded-2xl p-5 bg-pink-50/10 flex flex-col md:flex-row items-center justify-between gap-4 transition-all">
+                    <div className="flex items-center gap-3">
+                      <div className="p-3 bg-pink-50 text-[#E21B70] rounded-2xl">
+                        <Image size={24} />
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-700 text-sm">
+                          Upload Picture to ImageKit
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Fast client-side upload automatically active 📸
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-bold text-slate-700 text-sm">
-                        Upload Picture to ImageKit
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Fast client-side upload automatically active 📸
-                      </p>
+
+                    <div className="w-full md:w-auto">
+                      <label className="flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-pink-500 to-rose-600 text-white rounded-xl font-bold text-xs cursor-pointer shadow hover:shadow-md transition-all active:scale-95 leading-none">
+                        <Upload size={14} />
+                        {uploadingPhoto ? "Processing..." : "Choose File"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handleFileUpload(e, "photoUrl")}
+                          disabled={uploadingPhoto}
+                        />
+                      </label>
                     </div>
                   </div>
 
-                  <div className="w-full md:w-auto">
-                    <label className="flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-pink-500 to-rose-600 text-white rounded-xl font-bold text-xs cursor-pointer shadow hover:shadow-md transition-all active:scale-95 leading-none">
-                      <Upload size={14} />
-                      {uploadingPhoto ? "Processing..." : "Choose File"}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => handleFileUpload(e, "photoUrl")}
-                        disabled={uploadingPhoto}
+                  {uploadingPhoto && (
+                    <div className="flex items-center gap-2 text-xs text-pink-600 font-medium bg-pink-50 px-4 py-2.5 rounded-xl border border-pink-100 animate-pulse">
+                      <Loader2
+                        className="animate-spin text-[#E21B70]"
+                        size={14}
                       />
-                    </label>
-                  </div>
+                      <span>
+                        Uploading original image directly... Please do not close
+                        dialog. ✨
+                      </span>
+                    </div>
+                  )}
+
+                  {config.photoUrl && (
+                    <div className="flex items-center gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100 shadow-sm">
+                      <div className="w-16 h-16 rounded-xl overflow-hidden shadow-inner border border-slate-200 flex-shrink-0 bg-white">
+                        <img
+                          src={config.photoUrl}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="overflow-hidden">
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                          <Check className="text-green-500" size={12} /> Active
+                          Live Photo
+                        </p>
+                        <p className="text-xs text-slate-400 truncate mt-1 select-all">
+                          {config.photoUrl}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
+              </div>
 
-                {uploadingPhoto && (
-                  <div className="flex items-center gap-2 text-xs text-pink-600 font-medium bg-pink-50 px-4 py-2.5 rounded-xl border border-pink-100 animate-pulse">
-                    <Loader2
-                      className="animate-spin text-[#E21B70]"
-                      size={14}
-                    />
-                    <span>
-                      Uploading original image directly... Please do not close
-                      dialog. ✨
-                    </span>
-                  </div>
-                )}
+              {/* Step 5: Music Selection */}
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                  Acoustic Audio / Track URL
+                </label>
+                <div className="flex flex-col gap-4">
+                  <input
+                    type="url"
+                    name="musicUrl"
+                    value={config.musicUrl}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-xs text-slate-600 font-mono"
+                    placeholder="Paste mp3 address or use upload..."
+                    required
+                  />
 
-                {config.photoUrl && (
-                  <div className="flex items-center gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100 shadow-sm">
-                    <div className="w-16 h-16 rounded-xl overflow-hidden shadow-inner border border-slate-200 flex-shrink-0 bg-white">
-                      <img
-                        src={config.photoUrl}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                      />
+                  {/* Audio Upload */}
+                  <div className="border-2 border-dashed border-pink-200 hover:border-pink-300 rounded-2xl p-5 bg-pink-50/10 flex flex-col md:flex-row items-center justify-between gap-4 transition-all">
+                    <div className="flex items-center gap-3">
+                      <div className="p-3 bg-pink-50 text-[#E21B70] rounded-2xl">
+                        <Music size={24} />
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-700 text-sm">
+                          Upload Audio Track
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Select any romantic audio stream MP3/WAV 🎵
+                        </p>
+                      </div>
                     </div>
-                    <div className="overflow-hidden">
+
+                    <div className="w-full md:w-auto">
+                      <label className="flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-pink-500 to-rose-600 text-white rounded-xl font-bold text-xs cursor-pointer shadow hover:shadow-md transition-all active:scale-95 leading-none">
+                        <Upload size={14} />
+                        {uploadingMusic ? "Processing..." : "Choose Track"}
+                        <input
+                          type="file"
+                          accept="audio/*"
+                          className="hidden"
+                          onChange={(e) => handleFileUpload(e, "musicUrl")}
+                          disabled={uploadingMusic}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {uploadingMusic && (
+                    <div className="flex items-center gap-2 text-xs text-pink-600 font-medium bg-pink-50 px-4 py-2.5 rounded-xl border border-pink-100 animate-pulse">
+                      <Loader2
+                        className="animate-spin text-[#E21B70]"
+                        size={14}
+                      />
+                      <span>Uploading audio directly... Almost there! ✨</span>
+                    </div>
+                  )}
+
+                  {config.musicUrl && (
+                    <div className="flex flex-col gap-1 bg-slate-50 p-4 rounded-xl border border-slate-100 shadow-sm">
                       <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
                         <Check className="text-green-500" size={12} /> Active
-                        Live Photo
+                        Live Audio
                       </p>
-                      <p className="text-xs text-slate-400 truncate mt-1 select-all">
-                        {config.photoUrl}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Step 5: Music Selection */}
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Acoustic Audio / Track URL
-              </label>
-              <div className="flex flex-col gap-4">
-                <input
-                  type="url"
-                  name="musicUrl"
-                  value={config.musicUrl}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-xs text-slate-600 font-mono"
-                  placeholder="Paste mp3 address or use upload..."
-                  required
-                />
-
-                {/* Audio Upload */}
-                <div className="border-2 border-dashed border-pink-200 hover:border-pink-300 rounded-2xl p-5 bg-pink-50/10 flex flex-col md:flex-row items-center justify-between gap-4 transition-all">
-                  <div className="flex items-center gap-3">
-                    <div className="p-3 bg-pink-50 text-[#E21B70] rounded-2xl">
-                      <Music size={24} />
-                    </div>
-                    <div>
-                      <p className="font-bold text-slate-700 text-sm">
-                        Upload Audio Track
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Select any romantic audio stream MP3/WAV 🎵
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="w-full md:w-auto">
-                    <label className="flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-pink-500 to-rose-600 text-white rounded-xl font-bold text-xs cursor-pointer shadow hover:shadow-md transition-all active:scale-95 leading-none">
-                      <Upload size={14} />
-                      {uploadingMusic ? "Processing..." : "Choose Track"}
-                      <input
-                        type="file"
-                        accept="audio/*"
-                        className="hidden"
-                        onChange={(e) => handleFileUpload(e, "musicUrl")}
-                        disabled={uploadingMusic}
+                      <audio
+                        src={config.musicUrl}
+                        controls
+                        className="w-full h-8 mt-1"
                       />
-                    </label>
-                  </div>
-                </div>
-
-                {uploadingMusic && (
-                  <div className="flex items-center gap-2 text-xs text-pink-600 font-medium bg-pink-50 px-4 py-2.5 rounded-xl border border-pink-100 animate-pulse">
-                    <Loader2
-                      className="animate-spin text-[#E21B70]"
-                      size={14}
-                    />
-                    <span>Uploading audio directly... Almost there! ✨</span>
-                  </div>
-                )}
-
-                {config.musicUrl && (
-                  <div className="flex flex-col gap-1 bg-slate-50 p-4 rounded-xl border border-slate-100 shadow-sm">
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                      <Check className="text-green-500" size={12} /> Active Live
-                      Audio
-                    </p>
-                    <audio
-                      src={config.musicUrl}
-                      controls
-                      className="w-full h-8 mt-1"
-                    />
-                    <p className="text-xs text-slate-400 truncate mt-1 select-all">
-                      {config.musicUrl}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Step 6: Gallery & Couple Multi-Photos Section */}
-            <div className="bg-[#FFF9FA] p-6 sm:p-8 rounded-3xl border-2 border-pink-100 space-y-8 font-sans">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-pink-600 text-white rounded-lg text-xs font-bold leading-none">
-                  F
-                </span>
-                <div>
-                  <h3 className="font-bold text-slate-800 text-sm md:text-base">
-                    All Surrounding Story Photos (Fully Customizable) 📸
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Edit or stream upload all photos inside the slideshow
-                    levels!
-                  </p>
+                      <p className="text-xs text-slate-400 truncate mt-1 select-all">
+                        {config.musicUrl}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* A: Gallery Slideshow Images */}
-              <div className="space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pink-100 pb-2">
-                  <span className="text-xs font-black uppercase text-pink-600 bg-pink-50 px-3 py-1 rounded-full w-max">
-                    Memory Slideshow (4 Photos)
+              {/* Step 6: Gallery & Couple Multi-Photos Section */}
+              <div className="bg-[#FFF9FA] p-6 sm:p-8 rounded-3xl border-2 border-pink-100 space-y-8 font-sans">
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 bg-pink-600 text-white rounded-lg text-xs font-bold leading-none">
+                    F
                   </span>
-                  <p className="text-[11px] text-slate-400 font-medium">
-                    Replaces all stock Unsplash images inside step 3
-                  </p>
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-sm md:text-base">
+                      All Surrounding Story Photos (Fully Customizable) 📸
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Edit or stream upload all photos inside the slideshow
+                      levels!
+                    </p>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {[0, 1, 2, 3].map((index) => {
-                    const value = config.galleryImages?.[index] || "";
-                    const slotKey = `galleryImages-${index}`;
-                    const isSlotUploading = uploadingSlots[slotKey];
+                {/* A: Gallery Slideshow Images */}
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pink-100 pb-2">
+                    <span className="text-xs font-black uppercase text-pink-600 bg-pink-50 px-3 py-1 rounded-full w-max">
+                      Memory Slideshow (4 Photos)
+                    </span>
+                    <p className="text-[11px] text-slate-400 font-medium">
+                      Replaces all stock Unsplash images inside step 3
+                    </p>
+                  </div>
 
-                    return (
-                      <div
-                        key={index}
-                        className="bg-white p-4.5 rounded-2xl border border-pink-50 shadow-sm space-y-3"
-                      >
-                        <div className="flex justify-between items-center text-xs font-bold text-slate-500">
-                          <span className="flex items-center gap-1.5">
-                            🎬 Slideshow Photo Slot #{index + 1}
-                          </span>
-                          {value && (
-                            <span className="text-green-500 flex items-center gap-1">
-                              ✓ Active
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {[0, 1, 2, 3].map((index) => {
+                      const value = config.galleryImages?.[index] || "";
+                      const slotKey = `galleryImages-${index}`;
+                      const isSlotUploading = uploadingSlots[slotKey];
+
+                      return (
+                        <div
+                          key={index}
+                          className="bg-white p-4.5 rounded-2xl border border-pink-50 shadow-sm space-y-3"
+                        >
+                          <div className="flex justify-between items-center text-xs font-bold text-slate-500">
+                            <span className="flex items-center gap-1.5">
+                              🎬 Slideshow Photo Slot #{index + 1}
                             </span>
-                          )}
-                        </div>
-
-                        <div className="flex gap-3 items-center">
-                          <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-50 border border-slate-200 shadow-inner flex-shrink-0 relative flex items-center justify-center bg-white">
-                            {value ? (
-                              <img
-                                src={value}
-                                alt="Slot"
-                                className="w-full h-full object-cover animate-fade-in"
-                              />
-                            ) : (
-                              <span className="text-lg">🖼️</span>
-                            )}
-                            {isSlotUploading && (
-                              <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-                                <Loader2
-                                  className="animate-spin text-pink-500"
-                                  size={16}
-                                />
-                              </div>
+                            {value && (
+                              <span className="text-green-500 flex items-center gap-1">
+                                ✓ Active
+                              </span>
                             )}
                           </div>
 
-                          <div className="flex-1 space-y-2 min-w-0">
-                            <input
-                              type="url"
-                              value={value}
-                              onChange={(e) =>
-                                handleArrayElementChange(
-                                  "galleryImages",
-                                  index,
-                                  e.target.value,
-                                )
-                              }
-                              placeholder="Paste picture URL here..."
-                              className="w-full px-3 py-1.5 bg-slate-50/50 border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none font-mono"
-                            />
-
-                            <div className="flex items-center justify-between">
-                              <label className="text-[10px] text-pink-600 font-bold hover:text-pink-700 hover:underline cursor-pointer flex items-center gap-1 leading-none">
-                                <Upload size={10} /> Choose & Upload
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  className="hidden"
-                                  onChange={(e) =>
-                                    handleSlotUpload(e, "galleryImages", index)
-                                  }
-                                  disabled={isSlotUploading}
+                          <div className="flex gap-3 items-center">
+                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-50 border border-slate-200 shadow-inner flex-shrink-0 relative flex items-center justify-center bg-white">
+                              {value ? (
+                                <img
+                                  src={value}
+                                  alt="Slot"
+                                  className="w-full h-full object-cover animate-fade-in"
                                 />
-                              </label>
-                              {value.includes("unsplash.com") && (
-                                <span className="text-[9px] text-slate-400 font-medium">
-                                  Default Stock
-                                </span>
+                              ) : (
+                                <span className="text-lg">🖼️</span>
+                              )}
+                              {isSlotUploading && (
+                                <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+                                  <Loader2
+                                    className="animate-spin text-pink-500"
+                                    size={16}
+                                  />
+                                </div>
                               )}
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
 
-              {/* B: Choice Images */}
-              <div className="space-y-4 pt-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pink-100 pb-2">
-                  <span className="text-xs font-black uppercase text-pink-600 bg-pink-50 px-3 py-1 rounded-full w-max">
-                    Interactive choice cards (3 Photos)
-                  </span>
-                  <p className="text-[11px] text-slate-400 font-medium">
-                    These represent your memories inside interactive steps
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {[0, 1, 2].map((index) => {
-                    const value = config.coupleImages?.[index] || "";
-                    const slotKey = `coupleImages-${index}`;
-                    const isSlotUploading = uploadingSlots[slotKey];
-
-                    return (
-                      <div
-                        key={index}
-                        className="bg-white p-4 rounded-2xl border border-pink-50 shadow-sm space-y-3"
-                      >
-                        <div className="flex justify-between items-center text-xs font-bold text-slate-500">
-                          <span className="flex items-center gap-1.5">
-                            💖 choice Photo #{index + 1}
-                          </span>
-                          {value && (
-                            <span className="text-green-500 flex items-center gap-1">
-                              ✓ Active
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex flex-col gap-3">
-                          <div className="h-24 w-full rounded-xl overflow-hidden bg-slate-50 border border-slate-200 shadow-inner relative flex items-center justify-center bg-white">
-                            {value ? (
-                              <img
-                                src={value}
-                                alt="Choice Slot"
-                                className="w-full h-full object-cover animate-fade-in"
+                            <div className="flex-1 space-y-2 min-w-0">
+                              <input
+                                type="url"
+                                value={value}
+                                onChange={(e) =>
+                                  handleArrayElementChange(
+                                    "galleryImages",
+                                    index,
+                                    e.target.value,
+                                  )
+                                }
+                                placeholder="Paste picture URL here..."
+                                className="w-full px-3 py-1.5 bg-slate-50/50 border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none font-mono"
                               />
-                            ) : (
-                              <span className="text-2xl">🧸</span>
-                            )}
-                            {isSlotUploading && (
-                              <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                                <Loader2
-                                  className="animate-spin text-pink-500"
-                                  size={18}
-                                />
+
+                              <div className="flex items-center justify-between">
+                                <label className="text-[10px] text-pink-600 font-bold hover:text-pink-700 hover:underline cursor-pointer flex items-center gap-1 leading-none">
+                                  <Upload size={10} /> Choose & Upload
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleSlotUpload(
+                                        e,
+                                        "galleryImages",
+                                        index,
+                                      )
+                                    }
+                                    disabled={isSlotUploading}
+                                  />
+                                </label>
+                                {value.includes("unsplash.com") && (
+                                  <span className="text-[9px] text-slate-400 font-medium">
+                                    Default Stock
+                                  </span>
+                                )}
                               </div>
-                            )}
-                          </div>
-
-                          <div className="space-y-2">
-                            <input
-                              type="url"
-                              value={value}
-                              onChange={(e) =>
-                                handleArrayElementChange(
-                                  "coupleImages",
-                                  index,
-                                  e.target.value,
-                                )
-                              }
-                              placeholder="Paste URL..."
-                              className="w-full px-2.5 py-1.5 bg-slate-50/50 border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none font-mono"
-                            />
-
-                            <div className="flex justify-between items-center">
-                              <label className="text-[10px] text-pink-600 font-bold hover:text-pink-700 hover:underline cursor-pointer flex items-center gap-1 format-sans leading-none">
-                                <Upload size={10} /> Upload Image
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  className="hidden"
-                                  onChange={(e) =>
-                                    handleSlotUpload(e, "coupleImages", index)
-                                  }
-                                  disabled={isSlotUploading}
-                                />
-                              </label>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* B: Choice Images */}
+                <div className="space-y-4 pt-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pink-100 pb-2">
+                    <span className="text-xs font-black uppercase text-pink-600 bg-pink-50 px-3 py-1 rounded-full w-max">
+                      Interactive choice cards (3 Photos)
+                    </span>
+                    <p className="text-[11px] text-slate-400 font-medium">
+                      These represent your memories inside interactive steps
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {[0, 1, 2].map((index) => {
+                      const value = config.coupleImages?.[index] || "";
+                      const slotKey = `coupleImages-${index}`;
+                      const isSlotUploading = uploadingSlots[slotKey];
+
+                      return (
+                        <div
+                          key={index}
+                          className="bg-white p-4 rounded-2xl border border-pink-50 shadow-sm space-y-3"
+                        >
+                          <div className="flex justify-between items-center text-xs font-bold text-slate-500">
+                            <span className="flex items-center gap-1.5">
+                              💖 choice Photo #{index + 1}
+                            </span>
+                            {value && (
+                              <span className="text-green-500 flex items-center gap-1">
+                                ✓ Active
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-col gap-3">
+                            <div className="h-24 w-full rounded-xl overflow-hidden bg-slate-50 border border-slate-200 shadow-inner relative flex items-center justify-center bg-white">
+                              {value ? (
+                                <img
+                                  src={value}
+                                  alt="Choice Slot"
+                                  className="w-full h-full object-cover animate-fade-in"
+                                />
+                              ) : (
+                                <span className="text-2xl">🧸</span>
+                              )}
+                              {isSlotUploading && (
+                                <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
+                                  <Loader2
+                                    className="animate-spin text-pink-500"
+                                    size={18}
+                                  />
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="space-y-2">
+                              <input
+                                type="url"
+                                value={value}
+                                onChange={(e) =>
+                                  handleArrayElementChange(
+                                    "coupleImages",
+                                    index,
+                                    e.target.value,
+                                  )
+                                }
+                                placeholder="Paste URL..."
+                                className="w-full px-2.5 py-1.5 bg-slate-50/50 border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none font-mono"
+                              />
+
+                              <div className="flex justify-between items-center">
+                                <label className="text-[10px] text-pink-600 font-bold hover:text-pink-700 hover:underline cursor-pointer flex items-center gap-1 format-sans leading-none">
+                                  <Upload size={10} /> Upload Image
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleSlotUpload(e, "coupleImages", index)
+                                    }
+                                    disabled={isSlotUploading}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Step 5: Advanced Premium Customization */}
-            <div className="bg-gradient-to-br from-pink-50/20 to-indigo-50/20 p-6 rounded-3xl border-2 border-slate-100/80 space-y-6">
-              <h3 className="text-sm font-black uppercase tracking-widest text-[#5d16db] border-b pb-2 flex items-center gap-2">
-                <Sparkles
-                  size={18}
-                  className="text-yellow-500 animate-pulse animate-bounce"
-                />{" "}
-                Advanced Premium Customization
-              </h3>
+              {/* Step 5: Advanced Premium Customization */}
+              <div className="bg-gradient-to-br from-pink-50/20 to-indigo-50/20 p-6 rounded-3xl border-2 border-slate-100/80 space-y-6">
+                <h3 className="text-sm font-black uppercase tracking-widest text-[#5d16db] border-b pb-2 flex items-center gap-2">
+                  <Sparkles
+                    size={18}
+                    className="text-yellow-500 animate-pulse animate-bounce"
+                  />{" "}
+                  Advanced Premium Customization
+                </h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Theme Preset Selector */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    Visual Theme Style Preset
-                  </label>
-                  <select
-                    name="themePreset"
-                    value={config.themePreset || "pink-romance"}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-sm bg-white"
-                  >
-                    <option value="pink-romance">
-                      🌸 Pink Romance (Elegant Rose Light)
-                    </option>
-                    <option value="midnight-galaxy">
-                      🌌 Midnight Galaxy (Deep Starry Nebula Dark)
-                    </option>
-                    <option value="golden-luxury">
-                      ✨ Golden Luxury (Warm Sand & Precious Ivory)
-                    </option>
-                    <option value="neon-vibe">
-                      ⚡ Neon Vibe (Cyberpunk Hot Pink & Ocean Cyan)
-                    </option>
-                    <option value="emerald-garden">
-                      🌿 Emerald Garden (Fresh Floral Sage & Green Lily)
-                    </option>
-                  </select>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Theme Preset Selector */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                      Visual Theme Style Preset
+                    </label>
+                    <select
+                      name="themePreset"
+                      value={config.themePreset || "pink-romance"}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-sm bg-white"
+                    >
+                      <option value="pink-romance">
+                        🌸 Pink Romance (Elegant Rose Light)
+                      </option>
+                      <option value="midnight-galaxy">
+                        🌌 Midnight Galaxy (Deep Starry Nebula Dark)
+                      </option>
+                      <option value="golden-luxury">
+                        ✨ Golden Luxury (Warm Sand & Precious Ivory)
+                      </option>
+                      <option value="neon-vibe">
+                        ⚡ Neon Vibe (Cyberpunk Hot Pink & Ocean Cyan)
+                      </option>
+                      <option value="emerald-garden">
+                        🌿 Emerald Garden (Fresh Floral Sage & Green Lily)
+                      </option>
+                    </select>
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      Updates the entire color palette, scrapbooking backdrops,
+                      typography sizes, and borders!
+                    </p>
+                  </div>
+
+                  {/* Floating Particle Effect Selector */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                      Floating Particle Effect
+                    </label>
+                    <select
+                      name="fallingEffect"
+                      value={config.fallingEffect || "hearts"}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-sm bg-white"
+                    >
+                      <option value="hearts">💖 Floating Sweet Hearts</option>
+                      <option value="balloons">
+                        🎈 Colorful Floating Balloons
+                      </option>
+                      <option value="stars">
+                        ✨ Cosmic Sparkles & Starfall
+                      </option>
+                      <option value="sakura">
+                        🌸 Falling Japanese Sakura Petals
+                      </option>
+                      <option value="snow">❄️ Soft Falling Winter Snow</option>
+                    </select>
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      Select the physical falling item that continuously moves
+                      in background screens.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Password Secret Challenge Lock */}
+                <div className="pt-4 border-t border-slate-100">
+                  <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                    🔑 Receiver Sweet Trivia Lock (Optional)
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">
+                        Gatekeeper Question Prompt
+                      </label>
+                      <input
+                        type="text"
+                        name="challengeQuestion"
+                        value={config.challengeQuestion || ""}
+                        onChange={handleChange}
+                        placeholder="e.g. When was our first romantic dinner? (DD.MM.YYYY)"
+                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">
+                        Correct Lock Password/Answer (Case-Insensitive)
+                      </label>
+                      <input
+                        type="text"
+                        name="challengeAnswer"
+                        value={config.challengeAnswer || ""}
+                        onChange={handleChange}
+                        placeholder="e.g. 14.02.2024"
+                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-xs font-bold text-slate-700 font-mono"
+                      />
+                    </div>
+                  </div>
                   <p className="text-[10px] text-slate-400 mt-1">
-                    Updates the entire color palette, scrapbooking backdrops,
-                    typography sizes, and borders!
+                    If set, the recipient MUST answer correctly to enter your
+                    birthday surprise! Leave blank to disable lock.
                   </p>
                 </div>
 
-                {/* Floating Particle Effect Selector */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    Floating Particle Effect
-                  </label>
-                  <select
-                    name="fallingEffect"
-                    value={config.fallingEffect || "hearts"}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-sm bg-white"
-                  >
-                    <option value="hearts">💖 Floating Sweet Hearts</option>
-                    <option value="balloons">
-                      🎈 Colorful Floating Balloons
-                    </option>
-                    <option value="stars">✨ Cosmic Sparkles & Starfall</option>
-                    <option value="sakura">
-                      🌸 Falling Japanese Sakura Petals
-                    </option>
-                    <option value="snow">❄️ Soft Falling Winter Snow</option>
-                  </select>
-                  <p className="text-[10px] text-slate-400 mt-1">
-                    Select the physical falling item that continuously moves in
-                    background screens.
-                  </p>
-                </div>
-              </div>
+                {/* Scrapbook Captions Customization & Choice Captions */}
+                <div className="pt-4 border-t border-slate-100 space-y-4">
+                  <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                    💬 Custom Captions & Text Reminders
+                  </h4>
 
-              {/* Password Secret Challenge Lock */}
-              <div className="pt-4 border-t border-slate-100">
-                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                  🔑 Receiver Sweet Trivia Lock (Optional)
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
+                  <div className="space-y-3">
                     <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">
-                      Gatekeeper Question Prompt
+                      Scrapbook Slide Captions (4 slots)
                     </label>
-                    <input
-                      type="text"
-                      name="challengeQuestion"
-                      value={config.challengeQuestion || ""}
-                      onChange={handleChange}
-                      placeholder="e.g. When was our first romantic dinner? (DD.MM.YYYY)"
-                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-xs"
-                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {[0, 1, 2, 3].map((idx) => (
+                        <div key={idx} className="flex gap-2 items-center">
+                          <span className="text-[11px] text-slate-400 font-bold min-w-[50px]">
+                            Slot #{idx + 1}:
+                          </span>
+                          <input
+                            type="text"
+                            value={config.galleryCaptions?.[idx] || ""}
+                            onChange={(e) =>
+                              handleArrayElementChange(
+                                "galleryCaptions",
+                                idx,
+                                e.target.value,
+                              )
+                            }
+                            placeholder={`Caption for image ${idx + 1}...`}
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div>
+
+                  <div className="space-y-3 pt-2">
                     <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">
-                      Correct Lock Password/Answer (Case-Insensitive)
+                      Choice Card Moment Captions (3 slots)
                     </label>
-                    <input
-                      type="text"
-                      name="challengeAnswer"
-                      value={config.challengeAnswer || ""}
-                      onChange={handleChange}
-                      placeholder="e.g. 14.02.2024"
-                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none text-xs font-bold text-slate-700 font-mono"
-                    />
-                  </div>
-                </div>
-                <p className="text-[10px] text-slate-400 mt-1">
-                  If set, the recipient MUST answer correctly to enter your
-                  birthday surprise! Leave blank to disable lock.
-                </p>
-              </div>
-
-              {/* Scrapbook Captions Customization & Choice Captions */}
-              <div className="pt-4 border-t border-slate-100 space-y-4">
-                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                  💬 Custom Captions & Text Reminders
-                </h4>
-
-                <div className="space-y-3">
-                  <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">
-                    Scrapbook Slide Captions (4 slots)
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {[0, 1, 2, 3].map((idx) => (
-                      <div key={idx} className="flex gap-2 items-center">
-                        <span className="text-[11px] text-slate-400 font-bold min-w-[50px]">
-                          Slot #{idx + 1}:
-                        </span>
-                        <input
-                          type="text"
-                          value={config.galleryCaptions?.[idx] || ""}
-                          onChange={(e) =>
-                            handleArrayElementChange(
-                              "galleryCaptions",
-                              idx,
-                              e.target.value,
-                            )
-                          }
-                          placeholder={`Caption for image ${idx + 1}...`}
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">
-                    Choice Card Moment Captions (3 slots)
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {[0, 1, 2].map((idx) => (
-                      <div key={idx} className="flex flex-col gap-1">
-                        <span className="text-[10px] text-slate-400 font-bold">
-                          Slot #{idx + 1} (Card text):
-                        </span>
-                        <input
-                          type="text"
-                          value={config.coupleCaptions?.[idx] || ""}
-                          onChange={(e) =>
-                            handleArrayElementChange(
-                              "coupleCaptions",
-                              idx,
-                              e.target.value,
-                            )
-                          }
-                          placeholder={`Caption card ${idx + 1}...`}
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none"
-                        />
-                      </div>
-                    ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {[0, 1, 2].map((idx) => (
+                        <div key={idx} className="flex flex-col gap-1">
+                          <span className="text-[10px] text-slate-400 font-bold">
+                            Slot #{idx + 1} (Card text):
+                          </span>
+                          <input
+                            type="text"
+                            value={config.coupleCaptions?.[idx] || ""}
+                            onChange={(e) =>
+                              handleArrayElementChange(
+                                "coupleCaptions",
+                                idx,
+                                e.target.value,
+                              )
+                            }
+                            placeholder={`Caption card ${idx + 1}...`}
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Submit Action Block */}
-            <div className="pt-6 border-t border-slate-100">
-              <button
-                type="submit"
-                disabled={saving || uploadingPhoto || uploadingMusic}
-                className="w-full py-4 bg-gradient-to-r from-pink-500 via-rose-500 to-indigo-500 hover:opacity-95 text-white rounded-2xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-pink-100 transition-all hover:scale-[1.01] active:scale-95 text-base"
-              >
-                {saving ? (
-                  <Loader2 className="animate-spin" size={20} />
-                ) : (
-                  <Save size={20} />
-                )}
-                {saving
-                  ? "Saving Custom Template..."
-                  : "Save & Generate Shareable Link ✨"}
-              </button>
-            </div>
-          </form>
+              {/* Submit Action Block */}
+              <div className="pt-6 border-t border-slate-100">
+                <button
+                  type="submit"
+                  disabled={saving || uploadingPhoto || uploadingMusic}
+                  className="w-full py-4 bg-gradient-to-r from-pink-500 via-rose-500 to-indigo-500 hover:opacity-95 text-white rounded-2xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-pink-100 transition-all hover:scale-[1.01] active:scale-95 text-base"
+                >
+                  {saving ? (
+                    <Loader2 className="animate-spin" size={20} />
+                  ) : (
+                    <Save size={20} />
+                  )}
+                  {saving
+                    ? "Saving Custom Template..."
+                    : "Save & Generate Shareable Link ✨"}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
 
