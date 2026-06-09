@@ -93,6 +93,24 @@ export default function Landing() {
         </div>
 
         <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3">
+          <a
+            href="https://www.whatsapp.com/channel/0029VbBTSK1EquiWrUt5uV1I"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] sm:text-xs md:text-sm font-bold text-pink-600 bg-pink-50 hover:bg-pink-100 border border-pink-200 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-sm hover:shadow transition-all flex items-center gap-1.5"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12.031 0C5.395 0 .015 5.38.015 12.016c0 2.12.553 4.195 1.6 6.02L.03 24l6.115-1.602a11.95 11.95 0 005.886 1.543h.005c6.634 0 12.013-5.38 12.013-12.016S18.667 0 12.031 0zm0 21.94c-1.782 0-3.528-.48-5.06-1.385l-.36-.214-3.766.985.998-3.668-.236-.375a10 10 0 01-1.558-5.36V12c0-5.523 4.49-10.013 10.012-10.013C17.545 1.987 22.03 6.477 22.03 12s-4.485 10.013-10.012 10.013z" />
+              <path d="M17.514 13.916c-.302-.152-1.79-.884-2.067-.985-.276-.1-.478-.152-.678.151-.202.302-.78 .985-.956 1.186-.176.2-.352.226-.654.076-1.423-.715-2.584-1.696-3.414-2.857-.2-.275-.02-.426.13-.576.136-.135.302-.352.453-.528.15-.176.2-.301.301-.502.1-.2.05-.376-.025-.527-.075-.15-.678-1.631-.93-2.234-.24-.585-.487-.506-.677-.514-.176-.01-.377-.01-.577-.01-.2 0-.528.075-.805.376-.276.302-1.055 1.03-1.055 2.511s1.08 2.912 1.23 3.113c.15.2 2.122 3.238 5.144 4.542.718.31 1.28.495 1.716.634.723.23 1.38.196 1.896.12.576-.086 1.79-.733 2.042-1.44.252-.708.252-1.316.176-1.441-.076-.126-.277-.201-.578-.352z" />
+            </svg>
+            Follow Official Channel
+          </a>
           <Link
             to="/card/saqib"
             className="text-[11px] sm:text-xs md:text-sm font-bold text-pink-600 hover:text-pink-700 bg-white border border-pink-100 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-sm hover:shadow transition-all"

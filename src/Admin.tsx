@@ -717,6 +717,15 @@ export default function Admin() {
             <Sparkles size={80} className="text-pink-500" />
           </div>
 
+          <div className="w-full flex justify-start -mt-2 mb-2 relative z-10">
+            <Link
+              to="/"
+              className="text-slate-400 hover:text-slate-600 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider transition-colors"
+            >
+              <ArrowLeft size={14} /> Back Home
+            </Link>
+          </div>
+
           <div className="bg-pink-100 p-4 rounded-full text-pink-500 border-4 border-pink-50">
             {authMode === "login" ? <Lock size={32} /> : <Mail size={32} />}
           </div>
@@ -896,10 +905,18 @@ export default function Admin() {
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <span className="bg-white/20 text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full border border-white/20">
-                SaaS Dashboard
-              </span>
-              <h1 className="text-3xl md:text-4xl font-bold font-hand mt-3">
+              <div className="flex items-center gap-3 mb-3">
+                <Link
+                  to="/"
+                  className="bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full border border-white/20 flex items-center gap-1 transition-colors backdrop-blur-sm shadow-sm"
+                >
+                  <ArrowLeft size={12} /> Home
+                </Link>
+                <span className="bg-white/20 text-[10px] text-white font-bold tracking-widest uppercase px-3 py-1 rounded-full border border-white/20">
+                  SaaS Dashboard
+                </span>
+              </div>
+              <h1 className="text-3xl md:text-4xl font-bold font-hand mt-1">
                 Design Birthday Surprise Page 🎂
               </h1>
               <p className="text-pink-100 text-xs mt-1">
