@@ -193,7 +193,7 @@ export default function Landing() {
               </span>
               <div className="mt-3 w-full">
                 <a
-                  href="https://www.google.com/search?q=saqib24"
+                  href="https://wa.me/923478936242?text=hello%20saqib%20bro%20i%20want%20to%20buy%20birday%20website"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center w-full px-4 py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs uppercase tracking-wide transition-all shadow-md active:scale-95 gap-2"

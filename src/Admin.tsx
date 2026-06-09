@@ -816,7 +816,7 @@ export default function Admin() {
             </button>
             <div className="text-center mt-3">
               <a
-                href="https://www.google.com/search?q=saqib24"
+                href="https://wa.me/923478936242?text=hello%20saqib%20bro%20i%20want%20to%20buy%20birday%20website"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center w-full px-6 py-3 text-[13px] font-bold text-white bg-slate-800 hover:bg-slate-900 rounded-xl transition-all shadow-md gap-2 active:scale-95 uppercase tracking-wide"
