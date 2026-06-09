@@ -51,6 +51,42 @@ export default function Admin() {
   const [customSlug, setCustomSlug] = useState("");
   const [activeTab, setActiveTab] = useState<"builder" | "inbox">("builder");
   const [inboxReplies, setInboxReplies] = useState<any[]>([]);
+  const [hasDraft, setHasDraft] = useState(false);
+
+  // Dropzone styles
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent, fieldName: keyof AppConfig, index?: number) => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
+      if (file.type.startsWith("image/")) {
+        const fakeEvent = { target: { files: [file] } } as any;
+        if (index !== undefined) {
+          handleArrayFileUpload(fakeEvent, fieldName as any, index);
+        } else {
+          handleFileUpload(fakeEvent, fieldName);
+        }
+      }
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent, fieldName: keyof AppConfig, index?: number) => {
+    if (e.clipboardData.files && e.clipboardData.files[0]) {
+      e.preventDefault();
+      const file = e.clipboardData.files[0];
+      if (file.type.startsWith("image/")) {
+        const fakeEvent = { target: { files: [file] } } as any;
+        if (index !== undefined) {
+          handleArrayFileUpload(fakeEvent, fieldName as any, index);
+        } else {
+          handleFileUpload(fakeEvent, fieldName);
+        }
+      }
+    }
+  };
 
   const [config, setConfig] = useState<AppConfig>({
     ...DEFAULT_CONFIG,
@@ -110,6 +146,14 @@ export default function Admin() {
       fetchConfig();
     }
   }, [routeSlug, session]);
+
+  // Autosave draft to local storage to prevent data loss on tab switches/reloads
+  useEffect(() => {
+    if (!loading && config && config.id && config.id !== "") {
+      const activeOrNewSlug = routeSlug || searchParams.get("slug") || config.id;
+      localStorage.setItem(`draft_config_${activeOrNewSlug}`, JSON.stringify(config));
+    }
+  }, [config, loading, routeSlug, searchParams]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -315,6 +359,18 @@ export default function Admin() {
           setInboxReplies([]);
         }
 
+        // --- Draft Restore Logic ---
+        const draftStr = localStorage.getItem(`draft_config_${activeSlug}`);
+        if (draftStr) {
+          try {
+            const draftData = JSON.parse(draftStr);
+            setConfig(draftData);
+            setHasDraft(true);
+          } catch (e) {
+            console.error("Draft load error:", e);
+          }
+        }
+
         setLoading(false);
         return;
       }
@@ -346,6 +402,19 @@ export default function Admin() {
       challengeQuestion: "",
       challengeAnswer: "",
     });
+
+    // --- Draft Restore Logic ---
+    const draftKey = `draft_config_${initialSlugName}`;
+    const draftStr = localStorage.getItem(draftKey);
+    if (draftStr) {
+      try {
+        const draftData = JSON.parse(draftStr);
+        setConfig(draftData);
+        setHasDraft(true);
+      } catch (e) {
+        console.error("Draft load error:", e);
+      }
+    }
 
     setLoading(false);
   }
@@ -438,6 +507,9 @@ export default function Admin() {
     // Update address bar and status
     setSaveSuccess(true);
     setSaving(false);
+    setHasDraft(false);
+    localStorage.removeItem(`draft_config_${safeSlugParam}`);
+    localStorage.removeItem(`draft_config_`);
 
     if (savedOnline) {
       setMessage(
@@ -1118,13 +1190,18 @@ export default function Admin() {
                     name="photoUrl"
                     value={config.photoUrl}
                     onChange={handleChange}
+                    onPaste={(e) => handlePaste(e, "photoUrl")}
                     className="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-xs text-slate-600 font-mono"
-                    placeholder="Paste direct picture address or use upload..."
+                    placeholder="Paste direct picture address or drop image here..."
                     required
                   />
 
                   {/* Upload Section */}
-                  <div className="border-2 border-dashed border-pink-200 hover:border-pink-300 rounded-2xl p-5 bg-pink-50/10 flex flex-col md:flex-row items-center justify-between gap-4 transition-all">
+                  <div 
+                    className="border-2 border-dashed border-pink-200 hover:border-pink-300 rounded-2xl p-5 bg-pink-50/10 flex flex-col md:flex-row items-center justify-between gap-4 transition-all"
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => handleDrop(e, "photoUrl")}
+                  >
                     <div className="flex items-center gap-3">
                       <div className="p-3 bg-pink-50 text-[#E21B70] rounded-2xl">
                         <Image size={24} />
@@ -1304,6 +1381,8 @@ export default function Admin() {
                         <div
                           key={index}
                           className="bg-white p-4.5 rounded-2xl border border-pink-50 shadow-sm space-y-3"
+                          onDragOver={handleDragOver}
+                          onDrop={(e) => handleDrop(e, "galleryImages", index)}
                         >
                           <div className="flex justify-between items-center text-xs font-bold text-slate-500">
                             <span className="flex items-center gap-1.5">
@@ -1348,6 +1427,7 @@ export default function Admin() {
                                     e.target.value,
                                   )
                                 }
+                                onPaste={(e) => handlePaste(e, "galleryImages", index)}
                                 placeholder="Paste picture URL here..."
                                 className="w-full px-3 py-1.5 bg-slate-50/50 border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none font-mono"
                               />
@@ -1404,6 +1484,8 @@ export default function Admin() {
                         <div
                           key={index}
                           className="bg-white p-4 rounded-2xl border border-pink-50 shadow-sm space-y-3"
+                          onDragOver={handleDragOver}
+                          onDrop={(e) => handleDrop(e, "coupleImages", index)}
                         >
                           <div className="flex justify-between items-center text-xs font-bold text-slate-500">
                             <span className="flex items-center gap-1.5">
@@ -1448,6 +1530,7 @@ export default function Admin() {
                                     e.target.value,
                                   )
                                 }
+                                onPaste={(e) => handlePaste(e, "coupleImages", index)}
                                 placeholder="Paste URL..."
                                 className="w-full px-2.5 py-1.5 bg-slate-50/50 border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none font-mono"
                               />
