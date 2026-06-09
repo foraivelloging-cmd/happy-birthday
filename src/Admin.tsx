@@ -565,10 +565,17 @@ export default function Admin() {
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >,
   ) => {
-    setConfig({
-      ...config,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setConfig((prev) => ({ ...prev, [name]: value }));
+
+    if (name === "receiverName") {
+      const generatedSlug = value.toLowerCase().replace(/[^a-z0-9]/g, "-");
+      const previousGeneratedSlug = config.receiverName.toLowerCase().replace(/[^a-z0-9]/g, "-");
+      
+      if (!customSlug || customSlug === previousGeneratedSlug) {
+        setCustomSlug(generatedSlug);
+      }
+    }
   };
 
   const formatToDateTimeLocal = (isoString: string): string => {
