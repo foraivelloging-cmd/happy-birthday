@@ -433,6 +433,38 @@ export default function App() {
       {/* Hidden Audio Element */}
       <audio ref={audioRef} src={CONFIG.musicUrl} loop />
 
+      {/* Progress Indicator */}
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center bg-white/60 backdrop-blur-md rounded-full shadow-sm border border-white/50 p-0.5 pointer-events-none">
+        <div className="relative flex items-center justify-center w-10 h-10">
+          <svg className="w-full h-full transform -rotate-90">
+            <circle
+              cx="20"
+              cy="20"
+              r="16"
+              stroke="currentColor"
+              strokeWidth="3"
+              fill="transparent"
+              className="text-pink-200/60"
+            />
+            <circle
+              cx="20"
+              cy="20"
+              r="16"
+              stroke="currentColor"
+              strokeWidth="3"
+              fill="transparent"
+              strokeDasharray="100.5"
+              strokeDashoffset={100.5 - (step / 12) * 100.5}
+              strokeLinecap="round"
+              className="text-pink-500 transition-all duration-700 ease-out"
+            />
+          </svg>
+          <div className="absolute text-[9px] font-bold text-pink-600 mt-[1px]">
+            {step}/12
+          </div>
+        </div>
+      </div>
+
       {/* Confetti Cannon Button */}
       <button
         onClick={triggerConfetti}
