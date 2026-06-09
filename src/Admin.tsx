@@ -58,7 +58,11 @@ export default function Admin() {
     e.preventDefault();
   };
 
-  const handleDrop = (e: React.DragEvent, fieldName: keyof AppConfig, index?: number) => {
+  const handleDrop = (
+    e: React.DragEvent,
+    fieldName: keyof AppConfig,
+    index?: number,
+  ) => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
@@ -73,7 +77,11 @@ export default function Admin() {
     }
   };
 
-  const handlePaste = (e: React.ClipboardEvent, fieldName: keyof AppConfig, index?: number) => {
+  const handlePaste = (
+    e: React.ClipboardEvent,
+    fieldName: keyof AppConfig,
+    index?: number,
+  ) => {
     if (e.clipboardData.files && e.clipboardData.files[0]) {
       e.preventDefault();
       const file = e.clipboardData.files[0];
@@ -150,8 +158,12 @@ export default function Admin() {
   // Autosave draft to local storage to prevent data loss on tab switches/reloads
   useEffect(() => {
     if (!loading && config && config.id && config.id !== "") {
-      const activeOrNewSlug = routeSlug || searchParams.get("slug") || config.id;
-      localStorage.setItem(`draft_config_${activeOrNewSlug}`, JSON.stringify(config));
+      const activeOrNewSlug =
+        routeSlug || searchParams.get("slug") || config.id;
+      localStorage.setItem(
+        `draft_config_${activeOrNewSlug}`,
+        JSON.stringify(config),
+      );
     }
   }, [config, loading, routeSlug, searchParams]);
 
@@ -264,8 +276,27 @@ export default function Admin() {
   async function fetchConfig() {
     setLoading(true);
 
-    const activeSlug = routeSlug || searchParams.get("slug") || "";
+    let activeSlug = routeSlug || searchParams.get("slug") || "";
     const namePrefill = searchParams.get("name") || "";
+
+    // If no active slug, try to fetch the one owned by this user
+    if (!activeSlug && session?.user?.id) {
+      try {
+        const { data, error } = await supabase
+          .from("app_config")
+          .select("*")
+          .eq("owner_id", session.user.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (data && !error) {
+          activeSlug = data.id;
+        }
+      } catch (e) {
+        console.error("Failed to fetch user's config:", e);
+      }
+    }
 
     // If active slug exists, try finding existing card config
     if (activeSlug) {
@@ -437,6 +468,7 @@ export default function Admin() {
 
     const payload: AppConfig = {
       id: safeSlugParam,
+      owner_id: session?.user?.id || undefined,
       receiverName: config.receiverName,
       creatorName: config.creatorName || "Saqib",
       targetDate: config.targetDate,
@@ -477,8 +509,9 @@ export default function Admin() {
           error.message,
         );
         // Fallback for missing SQL columns
-        const basePayload = {
+        const basePayload: any = {
           id: safeSlugParam,
+          owner_id: session?.user?.id || undefined,
           receiverName: config.receiverName,
           creatorName: config.creatorName || "Saqib",
           targetDate: config.targetDate,
@@ -1197,7 +1230,7 @@ export default function Admin() {
                   />
 
                   {/* Upload Section */}
-                  <div 
+                  <div
                     className="border-2 border-dashed border-pink-200 hover:border-pink-300 rounded-2xl p-5 bg-pink-50/10 flex flex-col md:flex-row items-center justify-between gap-4 transition-all"
                     onDragOver={handleDragOver}
                     onDrop={(e) => handleDrop(e, "photoUrl")}
@@ -1427,7 +1460,9 @@ export default function Admin() {
                                     e.target.value,
                                   )
                                 }
-                                onPaste={(e) => handlePaste(e, "galleryImages", index)}
+                                onPaste={(e) =>
+                                  handlePaste(e, "galleryImages", index)
+                                }
                                 placeholder="Paste picture URL here..."
                                 className="w-full px-3 py-1.5 bg-slate-50/50 border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none font-mono"
                               />
@@ -1530,7 +1565,9 @@ export default function Admin() {
                                     e.target.value,
                                   )
                                 }
-                                onPaste={(e) => handlePaste(e, "coupleImages", index)}
+                                onPaste={(e) =>
+                                  handlePaste(e, "coupleImages", index)
+                                }
                                 placeholder="Paste URL..."
                                 className="w-full px-2.5 py-1.5 bg-slate-50/50 border border-slate-200 rounded-lg text-xs focus:border-pink-300 outline-none font-mono"
                               />

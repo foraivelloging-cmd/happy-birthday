@@ -7,6 +7,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export type AppConfig = {
   id?: string; // We'll use text-based IDs (slugs) to handle dynamic shareable pages perfectly
+  owner_id?: string;
   receiverName: string;
   creatorName?: string;
   targetDate: string;

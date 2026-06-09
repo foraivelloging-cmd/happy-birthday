@@ -370,7 +370,8 @@ ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "themePreset" TEXT;
 ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "fallingEffect" TEXT;
 ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "challengeQuestion" TEXT;
 ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "challengeAnswer" TEXT;
-ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "replies" JSONB;`}
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "replies" JSONB;
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS "owner_id" UUID;`}
                 />
               </div>
 
