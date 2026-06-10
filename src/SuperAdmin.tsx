@@ -71,7 +71,7 @@ export default function SuperAdmin() {
       setIsAuthenticated(true);
       fetchData();
     } else {
-      alert("Incorrect Password or table missing. Make sure you ran the SQL query in Supabase.");
+      alert("Incorrect Password");
     }
   };
 
