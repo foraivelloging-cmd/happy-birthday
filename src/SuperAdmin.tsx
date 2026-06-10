@@ -41,8 +41,10 @@ export default function SuperAdmin() {
     if (error) {
       alert("Failed to update password: " + error.message);
     } else {
-      alert("Master admin password updated successfully!");
+      alert("Master admin password updated successfully! Please login again with your new password.");
       setNewAdminPassword("");
+      setPassword("");
+      setIsAuthenticated(false);
     }
   };
 
@@ -65,9 +67,7 @@ export default function SuperAdmin() {
       
     setIsLoggingIn(false);
 
-    const defaultPassword = import.meta.env.VITE_SUPERADMIN_PASSWORD || "saqibadmin_secure2026";
-
-    if (isMatch === true || password === defaultPassword) {
+    if (isMatch === true) {
       setIsAuthenticated(true);
       fetchData();
     } else {

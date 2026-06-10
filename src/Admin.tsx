@@ -203,6 +203,28 @@ export default function Admin() {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Monitor for access revocation (if the admin deletes their invite code)
+  useEffect(() => {
+    if (!session) return;
+    const userCode = session.user?.user_metadata?.invite_code;
+    if (!userCode) return;
+
+    const checkAccess = async () => {
+      const { data } = await supabase.from('invite_codes').select('code').eq('code', userCode).maybeSingle();
+      if (!data) {
+        await supabase.auth.signOut();
+        setSession(null);
+        alert("Session Expired: Your registration password was deleted by the administrator. Please log in with a new code.");
+        window.location.reload();
+      }
+    };
+
+    // Check instantly, then poll every 10 seconds
+    checkAccess();
+    const interval = setInterval(checkAccess, 10000);
+    return () => clearInterval(interval);
+  }, [session]);
+
   useEffect(() => {
     if (session) {
       fetchConfig();
@@ -245,6 +267,9 @@ export default function Admin() {
         const { data: signUpData, error } = await supabase.auth.signUp({
           email: authEmail,
           password: authPassword,
+          options: {
+            data: { invite_code: authCode.trim() }
+          }
         });
         if (error) throw error;
 
@@ -257,11 +282,21 @@ export default function Admin() {
         setAuthMode("login");
         setAuthError("Registration successful! Please login.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: authEmail,
           password: authPassword,
         });
         if (error) throw error;
+        
+        // Verify code wasn't deleted
+        const userCode = data.user.user_metadata?.invite_code;
+        if (userCode) {
+           const { data: codeData } = await supabase.from('invite_codes').select('code').eq('code', userCode).maybeSingle();
+           if (!codeData) {
+              await supabase.auth.signOut();
+              throw new Error("Access Revoked: Your registration password/code was deleted by the administrator.");
+           }
+        }
       }
     } catch (err: any) {
       setAuthError(err.message || "Authentication error");
