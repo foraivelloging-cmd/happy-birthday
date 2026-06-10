@@ -410,7 +410,7 @@ export default function Landing() {
           Made with Love & Designed for Multiple Hearts.
         </p>
         <div className="text-xs tracking-widest text-[#D43F8D] font-bold uppercase">
-          Powered by{" "}
+          System Powered by{" "}
           <span className="underline font-bold text-pink-600 hover:text-pink-700 transition-all font-script text-lg">
             Saqib
           </span>

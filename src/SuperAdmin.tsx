@@ -192,7 +192,7 @@ export default function SuperAdmin() {
           </div>
 
           <div className="text-center text-xs text-slate-500 pt-2">
-            Powered by Saqib
+            System Powered by Saqib
           </div>
         </form>
       </div>

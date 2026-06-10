@@ -18,6 +18,7 @@ const Landing = lazy(() => import('./Landing.tsx'));
 const App = lazy(() => import('./App.tsx'));
 const Admin = lazy(() => import('./Admin.tsx'));
 const SuperAdmin = lazy(() => import('./SuperAdmin.tsx'));
+const AdminTrap = lazy(() => import('./AdminTrap.tsx'));
 
 // Register Service Worker for PWA compliance
 if ('serviceWorker' in navigator) {
@@ -50,6 +51,10 @@ createRoot(document.getElementById('root')!).render(
 
           {/* Super Admin Dashboard */}
           <Route path="/master-admin" element={<SuperAdmin />} />
+
+          {/* Secure Admin Trap */}
+          <Route path="/admin" element={<AdminTrap />} />
+          <Route path="/admin/" element={<AdminTrap />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

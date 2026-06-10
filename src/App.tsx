@@ -1725,9 +1725,9 @@ export default function App() {
               </div>
 
               <div className="text-white/40 text-sm font-hand tracking-wider hover:text-white/60 transition-colors">
-                Powered by{" "}
+                System Powered by{" "}
                 <span className="font-bold text-pink-300">
-                  {CONFIG.creatorName || "Saqib"}
+                  Saqib
                 </span>
               </div>
             </motion.div>

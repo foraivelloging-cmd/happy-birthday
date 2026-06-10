@@ -929,6 +929,9 @@ export default function Admin() {
                 : "Already registered? Login here."}
             </button>
           </div>
+          <div className="mt-4 text-center text-xs text-slate-400 font-bold uppercase tracking-widest relative z-10">
+            System Powered by Saqib
+          </div>
         </motion.div>
       </div>
     );
@@ -1019,7 +1022,7 @@ export default function Admin() {
                 Workspace Host
               </span>
               <span className="font-hand font-bold text-lg text-white">
-                Powered by {config.creatorName || "Saqib"} 👑
+                System Powered by Saqib 👑
               </span>
             </div>
           </div>
@@ -1911,7 +1914,7 @@ export default function Admin() {
       <div className="max-w-4xl mx-auto text-center py-8 font-hand text-slate-400 flex flex-col items-center gap-1.5">
         <p className="text-sm">Made for lovely hearts everywhere.</p>
         <div className="text-xs font-bold uppercase tracking-widest text-slate-500">
-          Powered by{" "}
+          System Powered by{" "}
           <span className="font-bold underline text-pink-600">
             {config.creatorName || "Saqib"}
           </span>
