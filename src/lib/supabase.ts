@@ -3,7 +3,13 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = (import.meta as any).env.VITE_SUPABASE_URL || 'https://lwnhimkxuvjcibrmnevb.supabase.co';
 const supabaseAnonKey = (import.meta as any).env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_jkj7SQ73gIjtK4MUaDth3A_R8h8kGTw';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  global: {
+    headers: {
+      'x-saqib-app-secret': 'saqib_secure_frontend_2026'
+    }
+  }
+});
 
 export type AppConfig = {
   id?: string; // We'll use text-based IDs (slugs) to handle dynamic shareable pages perfectly
