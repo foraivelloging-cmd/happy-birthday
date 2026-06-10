@@ -71,3 +71,10 @@ self.addEventListener('fetch', (event) => {
       })
   );
 });
+
+// Message Event to force activation of new updates immediately
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});

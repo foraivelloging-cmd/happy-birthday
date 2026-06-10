@@ -20,12 +20,40 @@ const Admin = lazy(() => import('./Admin.tsx'));
 const SuperAdmin = lazy(() => import('./SuperAdmin.tsx'));
 const AdminTrap = lazy(() => import('./AdminTrap.tsx'));
 
-// Register Service Worker for PWA compliance
+// Register Service Worker for PWA compliance and auto-update detection
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
-      .then((reg) => console.log('PWA Service Worker registered with scope: ', reg.scope))
+      .then((reg) => {
+        console.log('PWA Service Worker registered with scope: ', reg.scope);
+        
+        // Force checking for updates immediately on page load
+        reg.update();
+
+        // Listen for new updates
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (newWorker) {
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                console.log('[Service Worker] New update available! Activating immediately...');
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          }
+        });
+      })
       .catch((err) => console.error('PWA Service Worker registration failed: ', err));
+
+    // Automatically reload the page when the service worker updates and takes control
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) {
+        refreshing = true;
+        console.log('[Service Worker] Application updated! Reloading...');
+        window.location.reload();
+      }
+    });
   });
 }
 
